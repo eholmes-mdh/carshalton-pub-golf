@@ -798,7 +798,7 @@ gform.onsubmit=async e=>{e.preventDefault();gerr.textContent='';
   const who=gform.querySelector('input[name=who]:checked').value,btn=$('#g-go');busy(btn,true);
   const{error}=await sb.auth.signInWithPassword({email:emailOf(who),password:$('#g-pw').value});
   busy(btn,false,'Tee off');
-  if(error){gerr.textContent=/invalid/i.test(error.message)?'Wrong password for '+pl(who).n+'.':error.message;return}
+  if(error){gerr.textContent=/invalid/i.test(error.message)?`Wrong password, or no login called ${emailOf(who)} in Supabase.`:/confirm/i.test(error.message)?`${emailOf(who)} isn't confirmed yet. Tick Auto Confirm when creating the user in Supabase.`:error.message;return}
   try{localStorage.setItem('pg-who',who)}catch(e){}
   $('#g-pw').value='';
 };
