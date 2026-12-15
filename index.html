@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215164706">
+<meta name="build" content="20261215170317">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -270,6 +270,20 @@ sup{color:var(--red);font-weight:700}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .hide{display:none!important}
 .barbtn{background:linear-gradient(180deg,#fff,#e9efe9);color:#0a3324;flex:1 1 100%;max-width:340px;margin:6px auto 0}
+.sync{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-80px);z-index:90;background:#06150f;color:var(--amber);padding:7px 14px;border-radius:99px;font-weight:700;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,184,28,.4);transition:transform .35s var(--spring);pointer-events:none;white-space:nowrap}
+.sync.on{transform:translate(-50%,0)}.sync.off{color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1.5px var(--red)}
+.undo{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140px);z-index:70;display:flex;align-items:center;gap:14px;background:#06150f;color:#fff;padding:8px 8px 8px 18px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 0 0 1.5px var(--line);font-weight:600;transition:transform .35s var(--spring);white-space:nowrap}
+.undo.on{transform:translate(-50%,0)}
+.undo button{border:0;border-radius:11px;background:var(--amber);color:#1b1300;font:800 15px Barlow,sans-serif;padding:10px 16px;cursor:pointer;min-height:40px}
+body.has-undo .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+body.has-undo .upd{bottom:calc(84px + env(safe-area-inset-bottom))}
+.walk{color:var(--amber);font-weight:700}
+.wk-l{color:var(--mute);font-size:13.5px;margin-top:4px}
+.rnw{display:grid;gap:6px;flex:1}
+.wk-e{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-wrap:wrap;color:var(--mute);font-size:13.5px;font-weight:600}
+.wk-e .input.wk{width:70px;min-height:36px;padding:4px 10px;font-size:15px}
+.recapbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}.recapbar span{color:var(--mute);font-size:14px}
+.rc-ov{gap:14px}.rc-img{flex:none;display:flex;align-items:center;gap:10px;color:var(--mute);margin-top:auto}.rc-img img{display:block;max-height:calc(100dvh - 170px);max-width:92vw;border-radius:18px;box-shadow:0 20px 50px -10px #000}
 .rl-intro{color:var(--mute);margin:-6px 0 16px;max-width:640px}
 .rules{display:grid;gap:14px;max-width:680px}
 .rc{background:var(--card2);border-radius:18px;padding:16px 18px;box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -630,7 +644,7 @@ let sb=null,me=null,S={pub:0,cur:null,startedAt:null,done:false},R={},F={},view=
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pl=id=>P.find(p=>p.id===id)||{n:id,c:'#ccc'};
-let PLR={},BAR={};
+let PLR={},BAR={},GEO={};
 const rounds=pid=>Object.values(BAR).filter(b=>b.player===pid).length;
 const AVS=window.AVATARS||[];
 function avInner(id){const d=PLR[id]||{};if(d.photo)return `<img src="${esc(img(d.photo))}" alt="">`;const a=d.avatar&&AVS.find(x=>x.id===d.avatar);return a?a.svg:esc(pl(id).n[0])}
@@ -699,7 +713,7 @@ function renderNow(){
     <div>
       <div class="eyebrow">${IC.flag.replace('<svg','<svg width="18" height="18"')} Hole ${h+1} of ${PUBS.length}${S.done?' · tour finished':''}</div>
       <h2>${esc(PUBS[h])}</h2>
-      <div class="meta">${dirs(PUBS[h])}${h<PUBS.length-1?`<span>Next: ${esc(PUBS[h+1])}</span>`:'<span>Final hole</span>'}</div>
+      <div class="meta">${dirs(PUBS[h])}${h<PUBS.length-1?`<span>Next: ${esc(PUBS[h+1])}${walkMins(h)!=null?` · <b class="walk">${walkTxt(h)}</b>`:''}</span>`:'<span>Final hole</span>'}</div>
       <div class="dots" aria-hidden="true">${PUBS.map((_,i)=>`<i class="${i<h?'d':i===h?'c':''}"></i>`).join('')}</div>
     </div>
     <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="t"><b id="clk">30:00</b><small id="clks"></small></div></div>
@@ -782,7 +796,8 @@ function renderScores(){
     <div class="lead">${lead}</div>
     <div class="sc"><h3 style="font-size:24px;margin-bottom:8px">Scorecard</h3>
     <div class="scroll"><table>${head}${body}</table></div>
-    <p class="note">Each hole scores the forfeit shots taken there, so par is 0. Green 0 = clean hole, red = forfeits, underlined = finished late. ${split?`Out is holes 1 to ${half}, In is holes ${half+1} to ${N}. `:''}Lowest total wins; drinks finished breaks a tie.</p></div>`;
+    <p class="note">Each hole scores the forfeit shots taken there, so par is 0. Green 0 = clean hole, red = forfeits, underlined = finished late. ${split?`Out is holes 1 to ${half}, In is holes ${half+1} to ${N}. `:''}Lowest total wins; drinks finished breaks a tie.</p></div>
+    <div class="recapbar"><button class="btn" data-a="recap">${IC.flag} Make the day's recap</button><span>A picture of the results to share in the group chat</span></div>`;
 }
 let editing=false;
 function renderRoute(){
@@ -797,7 +812,7 @@ function renderRoute(){
   </div>
   <ol class="route ${editing?'ed':''}">${PUBS.map((n,i)=>`<li class="${i===S.pub?'cur':i<S.pub?'done':''}" data-i="${i}">
     <div class="n">${i<S.pub&&!editing?IC.check.replace('<svg','<svg width="20" height="20"'):i+1}</div>
-    ${editing?`<input class="input rn" data-i="${i}" value="${esc(n)}" aria-label="Pub ${i+1} name">`:`<div><div class="pn">${esc(n)}</div><div class="dl">${dirs(n)}</div></div>`}
+    ${editing?`<div class="rnw"><input class="input rn" data-i="${i}" value="${esc(n)}" aria-label="Pub ${i+1} name">${i<PUBS.length-1?`<label class="wk-e">Walk to next pub <input class="input wk" type="number" inputmode="numeric" min="0" max="120" data-i="${i}" value="${esc(ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(i)]!=null?ROUTE.walks[legKey(i)]:'')}" placeholder="${walkEst(i)??'?'}"> min</label>`:''}</div>`:`<div><div class="pn">${esc(n)}</div><div class="dl">${dirs(n)}</div>${walkMins(i)!=null?`<div class="wk-l">${walkTxt(i)} to ${esc(PUBS[i+1])}</div>`:''}</div>`}
     ${editing?`<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn ghost sm ic" data-a="up" data-i="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button><button class="btn ghost sm ic" data-a="down" data-i="${i}" ${i===PUBS.length-1?'disabled':''} aria-label="Move down">↓</button><button class="btn ghost sm ic" data-a="rm" data-i="${i}" ${PUBS.length<2?'disabled':''} aria-label="Remove">✕</button></div>`
       :i===S.pub?'<span class="here">We\'re here</span>':`<button class="btn ghost sm" data-a="goto" data-h="${i}">Go here</button>`}
   </li>`).join('')}</ol>
@@ -810,6 +825,7 @@ function renderRoute(){
   $('#r-time').onchange=e=>{if(guard()&&e.target.value)saveRoute({time:e.target.value})};
   $('#r-mins').onchange=e=>{if(guard())saveRoute({mins:+e.target.value})};
   document.querySelectorAll('.rn').forEach(inp=>inp.onchange=()=>{if(!guard())return;const v=inp.value.trim();if(!v)return;const ps=curPubs();ps[+inp.dataset.i].name=v;saveRoute({pubs:ps})});
+  document.querySelectorAll('.wk').forEach(inp=>inp.onchange=()=>{if(!guard())return;const i=+inp.dataset.i,w=Object.assign({},ROUTE&&ROUTE.walks||{}),v=inp.value.trim();if(v==='')delete w[legKey(i)];else w[legKey(i)]=Math.max(0,Math.min(120,Math.round(+v)));saveRoute({walks:w})});
   const add=$('#addpub');if(add)add.onsubmit=e=>{e.preventDefault();if(!guard())return;const v=$('#np').value.trim();if(!v)return;
     const ps=curPubs();ps.splice(+$('#npos').value,0,{id:'p'+Date.now().toString(36),name:v});saveRoute({pubs:ps});toast(v+' added to the route')};
   renderRoute.move=(i,d)=>{if(!guard())return;const ps=curPubs(),j=i+d;if(j<0||j>=ps.length)return;[ps[i],ps[j]]=[ps[j],ps[i]];saveRoute({pubs:ps})};
@@ -858,6 +874,7 @@ function drawMe(){const b=document.getElementById('me');if(!b||!me)return;const 
 const BUILD=(document.querySelector('meta[name=build]')||{}).content||'';let newBuild=false;
 async function checkBuild(){if(newBuild||!BUILD||location.protocol==='file:')return;try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/<meta name="build" content="([^"]+)"/);
   if(m&&m[1]!==BUILD){newBuild=true;const d=document.createElement('button');d.className='upd';d.textContent='New version ready. Tap to update';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 setInterval(checkBuild,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkBuild()});setTimeout(checkBuild,3000);
 function render(){
   drawMe();
@@ -871,16 +888,65 @@ function render(){
 /* ---------- data writes ---------- */
 function guard(){if(!sb){toast('Not connected, so nothing can be saved yet.');return false}return true}
 async function w(fn){try{await fn()}catch(e){toast('Couldn\'t save: '+((e&&e.message)||e))}}
+const RAW={};
 function apply(id,data){
+  if(data==null)delete RAW[id];else RAW[id]=data;
   if(id==='game/state'){S=Object.assign({pub:0,cur:null,startedAt:null,done:false},data||{});syncRoute()}
   else if(id==='game/route'){ROUTE=data||DEFAULT_ROUTE;syncRoute()}
   else if(id.startsWith('rounds/')){const k=id.slice(7);if(data)R[k]=data;else delete R[k]}
   else if(id.startsWith('bar/')){const k=id.slice(4);if(data)BAR[k]=data;else delete BAR[k]}
   else if(id.startsWith('players/')){const k=id.slice(8);if(data)PLR[k]=data;else delete PLR[k];const b=document.getElementById('me');if(b&&me&&k===me)b.innerHTML=av(me)+'<span>'+esc(pl(me).n)+'</span>'}
+  else if(id.startsWith('geo/')){const k=id.slice(4);if(data)GEO[k]=data;else delete GEO[k]}
   else if(id.startsWith('forfeits/')){const k=id.slice(9);if(data)F[k]=data;else delete F[k]}
 }
-async function put(id,data){apply(id,data);render();const{error}=await sb.from('kv').upsert({id,data,updated_at:new Date().toISOString()});if(error)throw error}
-async function del(id){apply(id,null);render();const{error}=await sb.from('kv').delete().eq('id',id);if(error)throw error}
+/* ---------- offline queue: every write lands on this phone first, then syncs when there's signal ---------- */
+let Q=[];try{Q=JSON.parse(localStorage.getItem('pg-q')||'[]')}catch(e){Q=[]}
+const saveQ=()=>{try{localStorage.setItem('pg-q',JSON.stringify(Q))}catch(e){}syncPill()};
+const isNet=e=>!navigator.onLine||/fetch|network|load failed|timed? ?out|offline|abort/i.test(String((e&&(e.message||e.name))||e));
+const pendingIds=()=>new Set(Q.filter(o=>o.id).map(o=>o.id));
+function enqueue(op){if(op.id)Q=Q.filter(o=>o.id!==op.id);Q.push(op);saveQ();flush()}
+let flushing=false,retryT=0,retryMs=3000;
+async function flush(){
+  if(flushing||!sb||!Q.length)return;flushing=true;syncPill();
+  try{
+    while(Q.length){const op=Q[0];let error=null;
+      try{
+        if(op.t==='up'){const blob=await idb('get',op.path);if(blob){({error}=await sb.storage.from('photos').upload(op.path,blob,{contentType:blob.type||'image/jpeg',upsert:true}))}if(!error)idb('del',op.path)}
+        else if(op.t==='put')({error}=await sb.from('kv').upsert({id:op.id,data:op.data,updated_at:new Date(op.at).toISOString()}));
+        else ({error}=await sb.from('kv').delete().eq('id',op.id));
+      }catch(e){error=e}
+      if(error){if(isNet(error)){clearTimeout(retryT);retryT=setTimeout(flush,retryMs);retryMs=Math.min(retryMs*2,30000);break}
+        toast('Couldn\'t save: '+(error.message||error));}
+      Q.shift();saveQ();retryMs=3000;
+    }
+  }finally{flushing=false;syncPill()}
+}
+addEventListener('online',()=>{retryMs=3000;flush()});addEventListener('offline',syncPill);
+function syncPill(){let e=document.getElementById('sync');if(!e){e=document.createElement('div');e.id='sync';e.className='sync';e.setAttribute('role','status');document.body.appendChild(e)}
+  const n=Q.length,off=!navigator.onLine;
+  e.className='sync'+(n||off?' on':'')+(off?' off':'');
+  e.textContent=off?(n?`No signal · ${n} saved on this phone`:'No signal · changes will save on this phone'):n?`Syncing ${n} change${n>1?'s':''}…`:'';}
+/* tiny IndexedDB store for photos taken without signal */
+function idb(op,k,v){return new Promise(res=>{try{const rq=indexedDB.open('pubgolf',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('photos');
+  rq.onsuccess=()=>{const tx=rq.result.transaction('photos',op==='get'?'readonly':'readwrite'),st=tx.objectStore('photos');
+    const r=op==='get'?st.get(k):op==='put'?st.put(v,k):st.delete(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)};rq.onerror=()=>res(null)}catch(e){res(null)}})}
+/* undo: writes made together (one tap) form one group that can be reversed */
+let undoGroup=null,undoT=0,undoNo=false;
+function remember(id,next){if(undoNo)return;if(!undoGroup){undoGroup={ops:[],id:newId()};setTimeout(showUndo,60)}
+  if(!undoGroup.ops.some(o=>o.id===id))undoGroup.ops.push({id,next:next==null?null:1,prev:RAW[id]===undefined?null:JSON.parse(JSON.stringify(RAW[id]))})}
+const undoLabel=o=>{const id=o.id,v=o.prev==null?'added':o.next==null?'removed':'updated';return id==='game/state'?'Clock or hole changed':id==='game/route'?'Route changed':id.startsWith('rounds/')?'Drink '+(v==='added'?'saved':v):id.startsWith('forfeits/')?'Forfeit '+(v==='added'?'logged':v):id.startsWith('players/')?'Player card updated':id.startsWith('bar/')?'Bar pick '+(v==='removed'?'removed':'saved'):'Saved'};
+let lastUndo=null;
+function showUndo(){const g=undoGroup;undoGroup=null;if(!g||!g.ops.length)return;lastUndo=g;
+  let e=document.getElementById('undo');if(!e){e=document.createElement('div');e.id='undo';e.className='undo';e.setAttribute('role','status');document.body.appendChild(e)}
+  e.innerHTML=`<span>${esc(undoLabel(g.ops[0]))}</span><button type="button">Undo</button>`;e.classList.add('on');document.body.classList.add('has-undo');
+  e.querySelector('button').onclick=()=>{hideUndo();doUndo(g)};clearTimeout(undoT);undoT=setTimeout(hideUndo,7000)}
+function hideUndo(){const e=document.getElementById('undo');if(e)e.classList.remove('on');document.body.classList.remove('has-undo')}
+function doUndo(g){if(!g||lastUndo!==g)return;lastUndo=null;undoNo=true;
+  try{for(const o of g.ops.slice().reverse()){if(o.prev==null)del(o.id);else put(o.id,o.prev)}}finally{undoNo=false}
+  toast('Undone')}
+function putQuiet(id,data){apply(id,data);enqueue({t:'put',id,data,at:Date.now()})}
+async function put(id,data){remember(id,data);apply(id,data);render();enqueue({t:'put',id,data,at:Date.now()})}
+async function del(id){remember(id,null);apply(id,null);render();enqueue({t:'del',id,at:Date.now()})}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const setState=s=>{const n=Object.assign({},S,s);if('pub' in s)n.cur=PIDS[s.pub];delete n.pub;return w(()=>put('game/state',n))};
 const saveRoute=r=>w(()=>put('game/route',Object.assign({},DEFAULT_ROUTE,ROUTE,r)));
@@ -898,9 +964,11 @@ async function shrink(file){
 async function upload(file){
   const blob=await shrink(file),ext={'image/png':'png','image/webp':'webp','image/gif':'gif'}[blob.type]||'jpg';
   const path=newId()+'.'+ext;
-  const{error}=await sb.storage.from('photos').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false});
-  if(error)throw new Error('Photo upload failed: '+error.message);
   try{URLS[path]=URL.createObjectURL(blob)}catch(e){}
+  let error=null;
+  if(navigator.onLine){try{({error}=await sb.storage.from('photos').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false}))}catch(e){error=e}}
+  if(!navigator.onLine||(error&&isNet(error))){await idb('put',path,blob);Q.push({t:'up',path,at:Date.now()});saveQ();clearTimeout(retryT);retryT=setTimeout(flush,retryMs);return path}
+  if(error)throw new Error('Photo upload failed: '+error.message);
   return path;
 }
 
@@ -1037,6 +1105,24 @@ const RESETS=[
   {k:'game',pre:'game/state',t:'Clock and current hole',d:'Back to hole 1, clock stopped, tour not finished'}];
 const RSEL={rounds:true,forfeits:true,bar:true,game:true};
 function resetCounts(){const c={rounds:Object.keys(R).length,forfeits:Object.keys(F).length,bar:Object.keys(BAR).length,game:S.startedAt||S.done||(S.cur&&S.cur!==PIDS[0])?1:0};return c}
+/* ---------- walking time between pubs ---------- */
+const legKey=h=>PIDS[h]+'>'+PIDS[h+1];
+function walkEst(h){const a=GEO[PIDS[h]],b=GEO[PIDS[h+1]];if(!a||!b||a.q!==PUBS[h]||b.q!==PUBS[h+1]||a.lat==null||b.lat==null)return null;
+  const r=6371e3,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lon-a.lon),x=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;
+  const m=2*r*Math.asin(Math.sqrt(x))*1.3;return Math.max(1,Math.round(m/80))}
+function walkMins(h){if(h<0||h>=PUBS.length-1)return null;const o=ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(h)];return o!=null&&o!==''?+o:walkEst(h)}
+const walkTxt=h=>{const m=walkMins(h);return m==null?'':`~${m} min walk`};
+let geoBusy=false;
+async function geocode(){ /* look each pub up once on OpenStreetMap and share the result with everyone */
+  if(geoBusy||!navigator.onLine)return;geoBusy=true;
+  try{for(let i=0;i<PUBS.length;i++){const id=PIDS[i],name=PUBS[i],g=GEO[id];if(g&&g.q===name)continue;
+    let hit=null;
+    try{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=-0.215,51.395,-0.115,51.335&q='+encodeURIComponent(name);
+      const res=await (await fetch(u,{headers:{'Accept':'application/json'}})).json();
+      hit=(res||[]).find(r=>/pub|bar|biergarten|restaurant|social_facility|community_centre|club/.test(r.type||''))||(res||[])[0]||null}catch(e){break}
+    putQuiet('geo/'+id,hit?{q:name,lat:+hit.lat,lon:+hit.lon}:{q:name,lat:null,lon:null});
+    await new Promise(r=>setTimeout(r,1200))}}finally{geoBusy=false;soon()}
+}
 function renderRules(){
   const N=PUBS.length,half=Math.ceil(N/2),mins=LIMIT/6e4;
   const sec=(n,t,body)=>`<section class="rc"><div class="rc-h"><span>${n}</span><h3>${t}</h3></div>${body}</section>`;
@@ -1047,7 +1133,7 @@ function renderRules(){
   ${sec(3,'Scoring',`<ul><li><b>1 forfeit shot = 1 stroke.</b> Your score for a hole is the number of forfeit shots you took there.</li><li><b>Par is 0</b> on every hole. A clean hole (finished in time, putted out, no rule broken) scores 0.</li><li>Forfeits stack. Finish late <i>and</i> miss the putt and that hole costs you 2.</li><li><b>Out</b> is your total for holes 1 to ${half}, <b>In</b> is holes ${half+1} to ${N}, and <b>Total</b> is the whole round. With an odd number of pubs the front half gets the extra hole.</li><li><b>Lowest total wins.</b> If two players are level, whoever finished more drinks goes higher. Still level? You share the spot, and settle it at the bar.</li></ul>`)}
   ${sec(4,'What costs a shot',`<table class="rt"><tr><th>Reason</th><th>Shots</th></tr><tr><td>Missed the time limit (or didn't finish the drink)</td><td>1</td></tr><tr><td>Didn't putt out</td><td>1</td></tr><tr><td>Turned down a double</td><td>1</td></tr><tr><td>Double-up drink (had it before)</td><td>1</td></tr><tr><td>Anything else the group agrees on</td><td>1</td></tr></table><p class="rl-n">Each forfeit is one shot, logged with which shot it was and a photo. The shot has to be one you haven't had today.</p>`)}
   ${sec(5,'When the clock hits zero',`<ul><li>The clock doesn't stop. It keeps counting <b>over time</b> (for example +2:13), and anyone who hasn't finished gets a red player card.</li><li>You can still log your drink after zero. Logging the drink is only the record of what you ordered; it's the <b>Finished!</b> tap that's timed.</li><li>Tap <b>Finished!</b> after zero and it's recorded as late, and the forfeit form opens straight away, already set to "Missed the time limit". You just pick the shot.</li><li>Nothing is added without someone confirming it. If the forfeit is skipped, the <b>Next pub</b> check flags it again before you move on.</li><li>Pausing the clock pauses the limit too, so time spent paused never counts against anyone.</li><li>On the scorecard a late finish is underlined.</li></ul>`)}
-  ${sec(6,'How the app keeps score',`<ul><li>Log your drink at each hole, then tap <b>Finished</b> and tick whether you putted out. The time is recorded automatically.</li><li>When you tap <b>Next pub</b>, the app checks everyone: no drink logged, not finished, over time or not putted out. It lists anyone who owes a forfeit so you can log it there and then.</li><li>Pick a drink or shot you've already had and the whistle blows (Rule 2). The app warns about close matches too, like "Peroni" and "Peroni Nastro Azzurro".</li><li>Scores update live on everyone's phone. The Leaderboard tab shows the full scorecard.</li></ul>`)}
+  ${sec(6,'How the app keeps score',`<ul><li>Log your drink at each hole, then tap <b>Finished</b> and tick whether you putted out. The time is recorded automatically.</li><li>When you tap <b>Next pub</b>, the app checks everyone: no drink logged, not finished, over time or not putted out. It lists anyone who owes a forfeit so you can log it there and then.</li><li>Pick a drink or shot you've already had and the whistle blows (Rule 2). The app warns about close matches too, like "Peroni" and "Peroni Nastro Azzurro".</li><li>Scores update live on everyone's phone. The Leaderboard tab shows the full scorecard.</li><li><b>No signal?</b> Carry on as normal. Everything is saved on your phone (a banner at the top says so) and syncs by itself once you're back in signal, photos included.</li><li><b>Tapped the wrong thing?</b> Every change shows an <b>Undo</b> button at the bottom for a few seconds.</li><li>The <b>walk time</b> to the next pub shows under the pub name. It's estimated from the map, and can be corrected on the Route tab under Edit route.</li><li>At the end, the Leaderboard tab can <b>make the day's recap</b>: a picture of the results, awards and photos to share in the group chat.</li></ul>`)}
   ${sec(7,'Bragging rights (not scored)',`<ul><li><b>Hole in one:</b> finish a drink within 2 minutes of the clock starting.</li><li><b>Fastest pint, average pace, putt-out rate, doubles taken</b>: all on each player's card.</li><li><b>Rounds bought:</b> the "Who's going to the bar?" button picks someone at random to get them in, and keeps a tally. The optional helper isn't counted.</li></ul>`)}
   </div>`;
 }
@@ -1072,9 +1158,88 @@ function resetAsk(){
 async function doReset(picked){
   const{data,error}=await sb.from('kv').select('id');if(error)throw error;
   const ids=data.map(r=>r.id).filter(id=>picked.some(p=>p.k==='game'?id===p.pre:id.startsWith(p.pre)));
-  for(const id of ids)apply(id,null);
+  undoNo=true;try{for(const id of ids)del(id)}finally{undoNo=false}
   render();
-  for(let i=0;i<ids.length;i+=8)await Promise.all(ids.slice(i,i+8).map(async id=>{const{error}=await sb.from('kv').delete().eq('id',id);if(error)throw error}));
+}
+/* ---------- end-of-day recap image ---------- */
+function loadImg(src){return new Promise(res=>{if(!src||src===BLANK){res(null);return}const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})}
+async function photoImg(path){try{let u=URLS[path];if(!u){img(path);await sign();u=URLS[path]}if(!u)return null;
+  if(u.startsWith('blob:')||u.startsWith('data:'))return await loadImg(u);
+  const b=await (await fetch(u)).blob();return await loadImg(URL.createObjectURL(b))}catch(e){return null}}
+async function avatarImg(id){const d=PLR[id]||{};if(d.photo){const p=await photoImg(d.photo);if(p)return p}
+  const a=d.avatar&&AVS.find(x=>x.id===d.avatar);if(!a)return null;
+  const sv=a.svg.includes('xmlns')?a.svg:a.svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+  return loadImg(URL.createObjectURL(new Blob([sv],{type:'image/svg+xml'})))}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function cover(c,im,x,y,w,h){const s=Math.max(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s;c.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
+async function drawAv(c,id,cx,cy,r){c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fillStyle=pl(id).c;c.fill();c.clip();
+  const im=await avatarImg(id);if(im)cover(c,im,cx-r,cy-r,r*2,r*2);else{c.fillStyle='#06150f';c.font=`${r}px Anton`;c.textAlign='center';c.textBaseline='middle';c.fillText(pl(id).n[0],cx,cy+r*.06)}
+  c.restore();c.lineWidth=Math.max(4,r*.08);c.strokeStyle='#06150f';c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke()}
+async function recapCanvas(){
+  try{await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('700 40px Barlow'),document.fonts.load('600 30px Barlow')])}catch(e){}
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const N=PUBS.length,half=Math.ceil(N/2);
+  const rows=P.map(p=>{let out=0,inn=0;for(let h=0;h<N;h++){const n=forfeitsAt(p.id,h).length;if(h<half)out+=n;else inn+=n}return{p,...stats(p.id),out,inn}}).sort((a,b)=>a.fx-b.fx||b.drinks-a.drinks);
+  const win=rows[0],tops=rows.filter(r=>r.fx===win.fx&&r.drinks===win.drinks),tie=tops.length>1;
+  let pos=0,prev=null;rows.forEach((r,i)=>{if(!prev||r.fx!==prev.fx||r.drinks!==prev.drinks)pos=i+1;r.pos=pos;prev=r});
+  c.textAlign='center';c.fillStyle='#ffb81c';c.font='96px Anton';c.fillText('CARSHALTON PUB GOLF',W/2,150);
+  c.fillStyle='#9fc2b1';c.font='600 36px Barlow';c.fillText(new Date(TEE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+` · ${N} holes`,W/2,210);
+  // champion
+  rr(c,60,250,W-120,470,40);c.fillStyle='rgba(6,21,15,.55)';c.fill();c.lineWidth=4;c.strokeStyle='#ffb81c';c.stroke();
+  c.fillStyle='#ffb81c';c.font='700 34px Barlow';c.fillText(tie?'ALL SQUARE AT THE TOP':(S.done?'CHAMPION':'LEADING THE FIELD'),W/2,312);
+  if(tie){const n=tops.length,r0=n>2?80:105,gap=r0*2+30,x0=W/2-(n-1)*gap/2;for(let i=0;i<n;i++)await drawAv(c,tops[i].p.id,x0+i*gap,470,r0)}else await drawAv(c,win.p.id,W/2,470,125);
+  c.fillStyle='#f4f7f2';c.font=(tie&&tops.length>2?'72px':'88px')+' Anton';c.fillText(tie?tops.map(r=>r.p.n).join(' & '):win.p.n,W/2,680,W-180);
+  // table
+  let y=790;c.font='700 30px Barlow';c.fillStyle='#9fc2b1';c.textAlign='left';c.fillText('PLAYER',90,y);c.textAlign='center';[['OUT',640],['IN',760],['TOTAL',900]].forEach(([t,x])=>c.fillText(t,x,y));
+  y+=30;
+  for(let i=0;i<rows.length;i++){const r=rows[i],yy=y+i*104;rr(c,60,yy,W-120,90,22);c.fillStyle=i===0&&!tie?'rgba(255,184,28,.18)':'rgba(255,255,255,.06)';c.fill();
+    c.fillStyle='#ffb81c';c.font='44px Anton';c.textAlign='center';c.fillText(String(r.pos),110,yy+62);
+    await drawAv(c,r.p.id,190,yy+45,32);
+    c.textAlign='left';c.fillStyle='#f4f7f2';c.font='700 40px Barlow';c.fillText(r.p.n,240,yy+60);
+    c.textAlign='center';c.font='700 40px Barlow';c.fillStyle='#f4f7f2';c.fillText(String(r.out),640,yy+60);c.fillText(String(r.inn),760,yy+60);c.fillStyle='#ffb81c';c.font='52px Anton';c.fillText(String(r.fx),900,yy+64)}
+  y+=rows.length*104+40;
+  // awards
+  const all=Object.values(R).filter(r=>r.finishedAt);const timed=all.map(r=>({r,d:dur(r)})).filter(x=>x.d!=null&&x.d>=0).sort((a,b)=>a.d-b.d);
+  const most=(f)=>{const t=P.map(p=>({p,v:f(p.id)})).sort((a,b)=>b.v-a.v);return t[0].v>0&&(!t[1]||t[1].v<t[0].v)?t[0]:null};
+  const aw=[];
+  if(timed[0])aw.push(['Fastest pint',`${pl(timed[0].r.player).n} · ${mm(timed[0].d)}`,timed[0].r.drink||'']);
+  const rb=most(rounds);if(rb)aw.push(['Got the most rounds in',`${rb.p.n} · ${rb.v}`,'']);
+  const pt=most(id=>stats(id).putts);if(pt)aw.push(['Best putter',`${pt.p.n} · ${pt.v} putted`,'']);
+  const fx=rows[rows.length-1];if(fx.fx>0&&fx.pos>1)aw.push(['Wooden spoon',`${fx.p.n} · ${fx.fx} shot${fx.fx>1?'s':''}`,'']);
+  const aw4=aw.slice(0,4),cw=(W-120-20)/2;
+  aw4.forEach((a,i)=>{const x=60+(i%2)*(cw+20),yy=y+Math.floor(i/2)*150;rr(c,x,yy,cw,130,24);c.fillStyle='rgba(6,21,15,.5)';c.fill();
+    c.textAlign='left';c.fillStyle='#9fc2b1';c.font='700 26px Barlow';c.fillText(a[0].toUpperCase(),x+28,yy+44);
+    c.fillStyle='#f4f7f2';c.font='700 36px Barlow';c.fillText(a[1],x+28,yy+90,cw-56);
+    if(a[2]){c.fillStyle='#ffb81c';c.font='600 24px Barlow';c.fillText(a[2],x+28,yy+120,cw-56)}});
+  y+=Math.ceil(aw4.length/2)*150+20;
+  // photos
+  const allp=Object.values(R).filter(r=>r.photo).sort((a,b)=>(b.at||0)-(a.at||0)),seen=new Set(),ph=[];for(const r of allp)if(!seen.has(r.player)&&ph.length<4){seen.add(r.player);ph.push(r)}for(const r of allp)if(ph.length<4&&!ph.includes(r))ph.push(r);
+  const ims=(await Promise.all(ph.map(r=>photoImg(r.photo)))).map((im,i)=>({im,r:ph[i]})).filter(x=>x.im);
+  const room=H-170-y;
+  if(ims.length&&room>200){const n=ims.length,gap=16,sz=Math.min(room,(W-120-gap*(n-1))/n);let x=(W-(sz*n+gap*(n-1)))/2;
+    for(const {im,r} of ims){c.save();rr(c,x,y,sz,sz,22);c.clip();cover(c,im,x,y,sz,sz);const gg=c.createLinearGradient(0,y+sz*.55,0,y+sz);gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(1,'rgba(0,0,0,.75)');c.fillStyle=gg;c.fillRect(x,y,sz,sz);
+      c.fillStyle='#fff';c.font='700 24px Barlow';c.textAlign='left';c.fillText(pl(r.player).n,x+16,y+sz-18,sz-32);c.restore();x+=sz+gap}}
+  if(ims.length&&room>200)y+=Math.min(room,(W-120)/ims.length);
+  // final: background, content centred in the space above the footer, footer
+  const out=document.createElement('canvas');out.width=W;out.height=H;const o=out.getContext('2d');
+  const g=o.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14583f');g.addColorStop(.55,'#0a3324');g.addColorStop(1,'#06150f');o.fillStyle=g;o.fillRect(0,0,W,H);
+  o.fillStyle='rgba(255,255,255,.035)';for(let x=0;x<W;x+=180)o.fillRect(x,0,90,H);
+  const used=Math.min(y+10,H-130),off=Math.max(0,Math.round((H-130-used)/2));o.drawImage(cv,0,0,W,used,0,off,W,used);
+  const tot=rows.reduce((t,r)=>t+r.drinks,0),sh=rows.reduce((t,r)=>t+r.fx,0);
+  o.textAlign='center';o.fillStyle='#9fc2b1';o.font='600 30px Barlow';o.fillText(`${tot} drinks sunk · ${sh} forfeit shot${sh===1?'':'s'} · ${Object.keys(BAR).length} rounds called`,W/2,H-60);
+  return out;
+}
+async function recapShow(){
+  const ov=document.createElement('div');ov.className='tt-ov rc-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Recap');
+  ov.innerHTML='<div class="rc-img"><span class="spin"></span> Drawing the recap…</div><div class="tt-btns" id="rcb"></div>';document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  const bye=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),350)};
+  let cv;try{cv=await recapCanvas()}catch(e){ov.querySelector('.rc-img').textContent='Couldn\'t draw the recap: '+(e.message||e);ov.querySelector('#rcb').innerHTML='<button class="btn sm">Close</button>';ov.querySelector('#rcb button').onclick=bye;return}
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png')),url=URL.createObjectURL(blob),file=new File([blob],'pub-golf-recap.png',{type:'image/png'});
+  ov.querySelector('.rc-img').innerHTML=`<img src="${url}" alt="Pub golf recap">`;
+  const canShare=navigator.canShare&&navigator.canShare({files:[file]});
+  const bb=ov.querySelector('#rcb');bb.innerHTML=`${canShare?'<button class="btn sm" data-x="sh">Share</button>':''}<a class="btn ${canShare?'ghost ':''}sm" href="${url}" download="pub-golf-recap.png">Save image</a><button class="btn ghost sm" data-x="cl">Close</button>`;
+  const sh=bb.querySelector('[data-x=sh]');if(sh)sh.onclick=async()=>{try{await navigator.share({files:[file],title:'Carshalton Pub Golf'})}catch(e){}};
+  bb.querySelector('[data-x=cl]').onclick=bye;
 }
 function barSpin(){
   if(!guard())return;
@@ -1185,6 +1350,7 @@ document.addEventListener('click',e=>{
   else if(a==='avatar')avatarSheet(p);
   else if(a==='pcard')playerCard(p);
   else if(a==='bar')barSpin();
+  else if(a==='recap')recapShow();
   else if(a==='drink')drinkSheet(p,h);
   else if(a==='fin'){if(!guard())return;const r=round(p,h);
     if(r.finishedAt)setRound(p,h,{finishedAt:null,startedAt:null,limitAt:null});
@@ -1224,19 +1390,27 @@ $('#me').onclick=()=>{open(`<div class="ph-row">${me?av(me):''}<div><h3>${esc(me
   sheet.querySelector('[data-x=n]').onclick=close;sheet.querySelector('[data-x=out]').onclick=async()=>{close();await sb.auth.signOut()}};
 let started=false,t10=0;
 async function pull(){
-  const{data,error}=await sb.from('kv').select('id,data');
-  if(error){banner.textContent='Can\'t reach the scorecard: '+error.message;return}
+  let data,error;try{({data,error}=await sb.from('kv').select('id,data'))}catch(e){error=e}
+  if(error||!data){if(!cacheLoaded)banner.textContent=isNet(error)?'No signal. Showing nothing yet; it will catch up by itself.':'Can\'t reach the scorecard: '+((error&&error.message)||error);flush();return}
   clearTimeout(t10);
-  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};PLR={};BAR={};
-  for(const r of data)apply(r.id,r.data);syncRoute();
-  banner.textContent='';soon();
+  try{localStorage.setItem('pg-cache',JSON.stringify(data))}catch(e){}
+  loadRows(data);banner.textContent='';soon();flush();setTimeout(geocode,2500);
+}
+let cacheLoaded=false;
+function loadRows(data){
+  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};PLR={};BAR={};GEO={};for(const k in RAW)delete RAW[k];
+  for(const r of data)apply(r.id,r.data);
+  for(const o of Q)if(o.id)apply(o.id,o.t==='put'?o.data:null);
+  syncRoute();
 }
 function startData(){
   if(started)return;started=true;
-  t10=setTimeout(()=>{banner.textContent='Can\'t reach the scorecard yet. Check your signal; it will catch up by itself.'},10000);
-  pull();
+  try{const c=JSON.parse(localStorage.getItem('pg-cache')||'null');if(c){loadRows(c);cacheLoaded=true;banner.textContent='';soon()}}catch(e){}
+  t10=setTimeout(()=>{if(!cacheLoaded)banner.textContent='Can\'t reach the scorecard yet. Check your signal; it will catch up by itself.'},10000);
+  pull();syncPill();
   sb.channel('kv').on('postgres_changes',{event:'*',schema:'public',table:'kv'},ev=>{
-    if(ev.eventType==='DELETE')apply(ev.old.id,null);else apply(ev.new.id,ev.new.data);soon();
+    const id=ev.eventType==='DELETE'?ev.old.id:ev.new.id;if(pendingIds().has(id))return;
+    if(ev.eventType==='DELETE')apply(id,null);else apply(id,ev.new.data);soon();
   }).subscribe();
   setInterval(()=>{if(me)pull()},20000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)pull()});
