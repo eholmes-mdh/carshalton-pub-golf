@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215155902">
+<meta name="build" content="20261215160928">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -873,7 +873,7 @@ async function upload(file){
 /* ---------- sheets ---------- */
 const ov=$('#ov'),sheet=$('#sheet'),light=$('#light');
 let lastFocus=null;
-function open(html){lastFocus=document.activeElement;sheet.innerHTML='<div class="grab"></div>'+html;ov.classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>{const f=sheet.querySelector('input.input,select');f&&f.focus({preventScroll:true})},350)}
+function open(html){lastFocus=document.activeElement;sheet.innerHTML='<div class="grab"></div>'+html;ov.classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>{const f=sheet.querySelector('input.input:not([data-nf]),select');f&&f.focus({preventScroll:true})},350)}
 function close(){ov.classList.remove('on');document.body.style.overflow='';setTimeout(()=>{if(!ov.classList.contains('on'))sheet.innerHTML=''},400);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 light.addEventListener('click',()=>light.classList.remove('on'));
@@ -941,20 +941,22 @@ function forfeitSheet(p,h,reason,id){
 }
 function avatarSheet(pid){
   const d=PLR[pid]||{};
-  open(`<div class="ph-row">${av(pid)}<div><h3>${esc(pl(pid).n)}'s avatar</h3><p class="sub">Pick a golfer or use a photo</p></div></div>
+  open(`<div class="ph-row">${av(pid)}<div><h3>${esc(pl(pid).n)}'s card</h3><p class="sub">Pick a nickname, a golfer or a photo</p></div></div>
+  <div class="field"><label for="f-nick">Card nickname</label><input class="input" data-nf id="f-nick" maxlength="24" autocomplete="off" placeholder="e.g. Contender" value="${esc(d.nick||'')}"><small style="color:var(--mute)">Shown on ${esc(pl(pid).n)}'s player card. Leave blank for an automatic title.</small></div>
   <div class="avgrid">${AVS.map(a=>`<button class="avopt ${d.avatar===a.id&&!d.photo?'sel':''}" data-id="${a.id}"><span class="av" style="background:${pl(pid).c}">${a.svg}</span><small>${esc(a.name)}</small></button>`).join('')}</div>
   ${photoField(d.photo)}
-  <div class="foot"><button class="btn" id="f-save">Save avatar</button><button class="btn ghost" data-x="close">Cancel</button>${d.avatar||d.photo?'<button class="btn ghost" data-x="clr">Use initial</button>':''}</div>`);
+  <div class="foot"><button class="btn" id="f-save">Save</button><button class="btn ghost" data-x="close">Cancel</button>${d.avatar||d.photo?'<button class="btn ghost" data-x="clr">Use initial</button>':''}</div>`);
   let pick=d.photo?null:(d.avatar||null);
   sheet.querySelectorAll('.avopt').forEach(b=>b.onclick=()=>{pick=b.dataset.id;sheet.querySelectorAll('.avopt').forEach(x=>x.classList.toggle('sel',x===b));const fi=$('#f-photo');fi.value='';const dr=$('#f-drop');dr.classList.remove('has');dr.innerHTML=IC.cam+'<span>Or take or choose a photo</span>'});
   wirePhoto();$('#f-photo').addEventListener('change',()=>sheet.querySelectorAll('.avopt').forEach(x=>x.classList.remove('sel')));
   sheet.querySelector('[data-x=close]').onclick=close;
-  const clr=sheet.querySelector('[data-x=clr]');if(clr)clr.onclick=async()=>{if(!guard())return;close();await w(()=>put('players/'+pid,{avatar:null,photo:null}))};
+  const clr=sheet.querySelector('[data-x=clr]');if(clr)clr.onclick=async()=>{if(!guard())return;close();await w(()=>put('players/'+pid,Object.assign({},d,{avatar:null,photo:null,nick:$('#f-nick')?.value.trim()||d.nick||null})))};
   $('#f-save').onclick=async()=>{if(!guard())return;const btn=$('#f-save');busy(btn,true);
     try{const f=$('#f-photo').files[0];let data;
       if(f)data={avatar:null,photo:await upload(f)};else if(pick)data={avatar:pick,photo:null};else data={avatar:null,photo:d.photo||null};
-      await w(()=>put('players/'+pid,data));close();toast(pl(pid).n+'\'s avatar updated');
-    }catch(err){toast(err.message||String(err));busy(btn,false,'Save avatar')}};
+      data=Object.assign({},d,data,{nick:$('#f-nick').value.trim().slice(0,24)||null});
+      await w(()=>put('players/'+pid,data));close();toast(pl(pid).n+'\'s card updated');
+    }catch(err){toast(err.message||String(err));busy(btn,false,'Save')}};
 }
 /* ---------- easter eggs ---------- */
 let AC=null;
@@ -1066,7 +1068,7 @@ function playerCard(pid){
   const types={};mine.forEach(r=>{if(r.type)types[r.type]=(types[r.type]||0)+1});const fav=Object.entries(types).sort((a,b)=>b[1]-a[1])[0];
   const dbl=mine.filter(r=>r.dbl).length,putt=st.drinks?Math.round(st.putts/Math.max(1,mine.filter(r=>r.drink).length)*100):0;
   const titles=['Club Champion','Contender','Dark Horse','Wooden Spoon'];
-  const title=a?a.name:(st.fx===0&&st.drinks>2?'Steady Hand':titles[Math.min(rank-1,3)]);
+  const title=d.nick?d.nick:a?a.name:(st.fx===0&&st.drinks>2?'Steady Hand':titles[Math.min(rank-1,3)]);
   const bar=(lab,val,pct,show)=>`<div class="tt-r"><span>${lab}</span><i><b style="width:${Math.max(0,Math.min(100,pct))}%"></b></i><em>${show}</em></div>`;
   const art=d.photo?`<img src="${esc(img(d.photo))}" alt="">`:a?a.svg.replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" '):`<span class="tt-ini">${esc(p.n[0])}</span>`;
   const ov=document.createElement('div');ov.className='tt-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',p.n+' player card');
@@ -1084,7 +1086,7 @@ function playerCard(pid){
     </div>
     <div class="tt-foot">Favourite: <b>${fav?esc(fav[0]):'yet to be decided'}</b></div>
   </div>
-  <div class="tt-btns"><button class="btn ghost sm" data-x="chg">Change avatar</button><button class="btn sm" data-x="cl">Close</button></div>`;
+  <div class="tt-btns"><button class="btn ghost sm" data-x="chg">Avatar &amp; nickname</button><button class="btn sm" data-x="cl">Close</button></div>`;
   document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
   const bye=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),350)};
   ov.addEventListener('click',e=>{if(e.target===ov)bye()});
