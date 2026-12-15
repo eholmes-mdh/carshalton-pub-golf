@@ -1031,6 +1031,7 @@ function startData(){
 let landShown=false;
 function drawLand(){
   const L=$('#land');if(!L||L.classList.contains('off'))return;
+  drawSquad();
   const t=TEE-Date.now(),cd=$('#l-cd');
   $('#l-sub').textContent=new Date(TEE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   if(S.done){cd.className='cd live';const w=P.map(p=>({p,...stats(p.id)})).sort((a,b)=>a.fx-b.fx||b.drinks-a.drinks)[0];cd.innerHTML=`<div><b>Tour complete</b><span>${esc(w.p.n)} takes the trophy</span></div>`}
@@ -1041,9 +1042,14 @@ function drawLand(){
   const days=Math.ceil(t/864e5);
   $('#l-course').innerHTML=`<span><b>${PUBS.length}</b> holes</span><span><b>${LIMIT/6e4}</b> min per hole</span><span>Tee off <b>${esc((ROUTE&&ROUTE.time)||'11:45')}</b></span><span>First tee: <b>${esc(PUBS[0])}</b></span>${t>0&&!S.startedAt?`<span><b>${days}</b> ${days===1?'day':'days'} to go</span>`:''}`;
 }
+let squadKey='';
+function drawSquad(){
+  const k=JSON.stringify(PLR)+me+P.map(p=>streak(p.id)).join()+Object.keys(URLS).length;if(k===squadKey)return;squadKey=k;
+  $('#l-squad').innerHTML=P.map((p,i)=>`<div style="animation-delay:${.45+i*.08}s">${av(p.id).replace('style="background:',`style="animation-delay:${i*.3}s;background:`)}${esc(p.n)}<small>${p.id===me?'You':'Ready'}</small></div>`).join('');
+}
 function showLand(){
   const L=$('#land');
-  $('#l-squad').innerHTML=P.map((p,i)=>`<div style="animation-delay:${.45+i*.08}s">${av(p.id).replace('style="background:',`style="animation-delay:${i*.3}s;background:`)}${esc(p.n)}<small>${p.id===me?'You':'Ready'}</small></div>`).join('');
+  squadKey='';drawSquad();
   $('#l-me').textContent=me?'Signed in as '+pl(me).n:'';
   L.classList.remove('off');drawLand();
 }
