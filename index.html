@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215164314">
+<meta name="build" content="20261215164601">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -497,7 +497,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
   <button role="tab" data-v="stats" aria-selected="false">Stats</button>
   <button role="tab" data-v="route" aria-selected="false">Route</button>
   <button role="tab" data-v="book" aria-selected="false">Drinks book</button>
-  <button role="tab" data-v="rules" aria-selected="false">House rules</button>
+  <button role="tab" data-v="rules" aria-selected="false">Club Rules</button>
   <button role="tab" data-v="settings" aria-selected="false">Settings</button>
   <span class="ind" id="ind"></span>
 </div></nav>
@@ -1041,7 +1041,7 @@ function resetCounts(){const c={rounds:Object.keys(R).length,forfeits:Object.key
 function renderRules(){
   const N=PUBS.length,half=Math.ceil(N/2),mins=LIMIT/6e4;
   const sec=(n,t,body)=>`<section class="rc"><div class="rc-h"><span>${n}</span><h3>${t}</h3></div>${body}</section>`;
-  $('#v-rules').innerHTML=`<h2 class="title">House rules</h2><p class="rl-intro">Pub golf plays like real golf: every pub is a hole, and the aim is to go round in as few shots as possible. Here a "shot" is a forfeit shot, so a perfect round is no forfeits at all.</p>
+  $('#v-rules').innerHTML=`<h2 class="title">Club Rules</h2><p class="rl-intro">Pub golf plays like real golf: every pub is a hole, and the aim is to go round in as few shots as possible. Here a "shot" is a forfeit shot, so a perfect round is no forfeits at all.</p>
   <div class="rules">
   ${sec(1,'The course',`<ul><li><b>${N} holes</b>, one pub each, played in the order on the Route tab, starting at ${esc(PUBS[0]||'the first pub')}.</li><li>One drink per player per hole, your choice.</li><li><b>${mins} minutes</b> per hole. The clock starts when someone taps Start, and turns red and flashes for the last 5 minutes.</li><li>The clock can be paused (toilet breaks, queues at the bar) and stopped if you need to reset a hole.</li></ul>`)}
   ${sec(2,'The rules',`<ol><li><b>Beat the clock.</b> Finish your drink within ${mins} minutes or it's a forfeit.</li><li><b>No repeats.</b> Never the same drink twice all day. Forfeit shots count too, so you can't have the same shot twice either.</li><li><b>Prove it.</b> Every round is logged with the drink and a photo.</li><li><b>Take the double.</b> Order a spirit and get offered a double? You have to accept.</li><li><b>Putt out.</b> Every drink has to be putted out, or it's a forfeit.</li></ol>`)}
