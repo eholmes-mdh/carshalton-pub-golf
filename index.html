@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="20261215155811">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -429,6 +430,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .anim .tile,.anim .charts .card{animation:up .5s var(--ease) both}
 .me{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(10,51,36,.12);border:0;border-radius:99px;padding:4px 12px 4px 4px;font-weight:700;color:#1b1300;cursor:pointer;min-height:44px}
 .me .av{width:34px;height:34px;font-size:17px}
+.upd{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99;border:0;border-radius:99px;padding:12px 20px;font:700 15px Barlow,sans-serif;background:var(--amber);color:#1b1300;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:boing .5s var(--spring);cursor:pointer;white-space:nowrap}
 .me:hover{background:rgba(10,51,36,.2)}
 .gate{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.02) 0 60px,transparent 60px 120px),radial-gradient(900px 500px at 50% 0,#17664a,transparent 70%),var(--bg);overflow:auto;transition:opacity .4s,visibility .4s}
 .gate.off{opacity:0;visibility:hidden}
@@ -816,7 +818,15 @@ function renderBook(){
       for(const[,f]of forfeitsAt(p.id,h))items.push({h,name:f.shot||'Shot not named',photo:f.photo,kind:'Forfeit · '+(f.reason||''),f:1})}
     return `<section><div class="ph-row">${av(p.id)}<h3 style="font-size:26px">${esc(p.n)}</h3><span class="chip">${items.length}</span></div><ul>${items.length?items.map(it=>`<li class="${it.f?'f':''}">${it.photo?`<img src="${esc(img(it.photo))}" alt="${esc(it.name)}" loading="lazy">`:`<span class="np">${IC.glass.replace('<svg','<svg width="24" height="24"')}</span>`}<div><b>${esc(it.name)}</b><small>Hole ${it.h+1}, ${esc(PUBS[it.h])} · ${esc(it.kind)}</small></div></li>`).join(''):'<li style="display:block;color:var(--mute)">Nothing yet</li>'}</ul></section>`}).join('')}</div>`;
 }
+let meKey='';
+function drawMe(){const b=document.getElementById('me');if(!b||!me)return;const h=av(me)+'<span>'+esc(pl(me).n)+'</span>';if(h!==meKey){meKey=h;b.innerHTML=h}}
+/* new-version check: GitHub Pages caches pages for ~10 min, so look for a newer build and offer a reload */
+const BUILD=(document.querySelector('meta[name=build]')||{}).content||'';let newBuild=false;
+async function checkBuild(){if(newBuild||!BUILD||location.protocol==='file:')return;try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/<meta name="build" content="([^"]+)"/);
+  if(m&&m[1]!==BUILD){newBuild=true;const d=document.createElement('button');d.className='upd';d.textContent='New version ready. Tap to update';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
+setInterval(checkBuild,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkBuild()});setTimeout(checkBuild,3000);
 function render(){
+  drawMe();
   const key=view+':'+S.pub,el=$('#v-'+view);
   const anim=key!==lastKey;lastKey=key;
   el.classList.toggle('anim',anim);
