@@ -490,17 +490,18 @@ const DEFAULT_ROUTE={pubs:DEFAULT_PUBS.map((n,i)=>({id:'p'+(i+1),name:n})),date:
 let ROUTE=DEFAULT_ROUTE,PUBS=[],PIDS=[],LIMIT=30*60e3,TEE=0;
 const DR=window.DRINKS||{};
 const TYPES=Object.keys(DR).length?Object.keys(DR):['Lager','IPA / pale ale','Ale / bitter','Stout / porter','Cider','Wine & fizz','Spirit & mixer','Cocktail','Shot','Alcohol-free / other'];
-const CAT=[];{const seen=new Set();for(const t of TYPES)for(const n of DR[t]||[]){const k=n.toLowerCase();if(!seen.has(k)){seen.add(k);CAT.push({n,t,l:k})}}}
+const fold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const CAT=[];{const seen=new Set();for(const t of TYPES)for(const n of DR[t]||[]){const k=fold(n);if(!seen.has(k)){seen.add(k);CAT.push({n,t,l:k})}}}
 function combo(inp,o){
   const box=document.createElement('div');box.className='cl';box.setAttribute('role','listbox');box.id=inp.id+'-list';
   inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-controls',box.id);inp.setAttribute('aria-expanded','false');
   inp.after(box);let items=[],act=-1;
   const had=()=>{const m=new Map();for(const h of history(o.player(),o.skipR,o.skipF))m.set(norm(h.name),h);return m};
   function draw(){
-    const q=inp.value.trim().toLowerCase(),toks=q.split(/\s+/).filter(Boolean),hm=had();
+    const q=fold(inp.value.trim()),toks=q.split(/\s+/).filter(Boolean),hm=had();
     let list=CAT;
     if(o.shots&&!q)list=CAT.filter(x=>x.t==='Shot');
-    if(toks.length)list=CAT.filter(x=>toks.every(t=>x.l.includes(t)||x.t.toLowerCase().includes(t)));
+    if(toks.length)list=CAT.filter(x=>toks.every(t=>x.l.includes(t)||fold(x.t).includes(t)));
     list=list.slice().sort((a,b)=>(b.l.startsWith(q)-a.l.startsWith(q))||(o.shots?(b.t==='Shot')-(a.t==='Shot'):0)).slice(0,50);
     items=list.map(x=>({...x,h:hm.get(norm(x.n))}));
     if(q&&!CAT.some(x=>x.l===q))items.unshift({n:inp.value.trim(),t:'Your own',free:1});
