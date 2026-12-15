@@ -250,6 +250,29 @@ sup{color:var(--red);font-weight:700}
 .burst{position:fixed;pointer-events:none;z-index:70;width:8px;height:8px;border-radius:2px;animation:fly .9s var(--ease) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .hide{display:none!important}
+.lr[data-a],.squad [data-a]{cursor:pointer}
+.tt-ov{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;padding:16px;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s;perspective:1200px;overflow:auto}
+.tt-ov.on{opacity:1}
+.tt{margin-top:auto;flex:none;width:min(340px,100%);border-radius:22px;padding:10px;background:linear-gradient(160deg,var(--pc),#fff 55%,var(--pc));box-shadow:0 30px 60px -20px #000,0 0 0 3px #06150f;color:#06150f;transform:rotateY(100deg) scale(.8);transition:transform .7s var(--spring)}
+.tt-ov.on .tt{transform:none}
+.tt>*{background:#fffdf5}
+.tt-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px 14px 4px 4px}
+.tt-top h3{font:400 30px/1 Anton,sans-serif;color:#06150f}
+.tt-no{font:400 22px Anton,sans-serif;background:#06150f;color:var(--amber);border-radius:10px;padding:4px 8px}
+.tt-fx{font:400 28px/1 Anton,sans-serif;text-align:center;color:#c2341d}.tt-fx small{display:block;font:700 10px Barlow,sans-serif;color:#555}
+.tt-art{position:relative;margin-top:6px;aspect-ratio:5/4;border-radius:4px;overflow:hidden;background:var(--pc);display:grid;place-items:center}
+.tt-art svg,.tt-art img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.tt-art.sad{filter:grayscale(.85)}
+.tt-ini{font:400 140px Anton,sans-serif;color:#06150f}
+.tt-name{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font:400 22px Anton,sans-serif;text-align:left}
+.tt-stats{margin-top:6px;padding:8px 12px;border-radius:4px;display:grid;gap:7px}
+.tt-r{display:grid;grid-template-columns:104px minmax(0,1fr) 56px;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.tt-r i{height:10px;border-radius:5px;background:#e6e1cf;overflow:hidden}
+.tt-r b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--pc),#06150f);transform-origin:left;animation:grow 1s var(--ease) both .5s}
+.tt-r em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.tt-foot{margin-top:6px;padding:8px 12px;border-radius:4px 4px 14px 14px;font-size:14px;font-weight:600}
+.tt-btns{margin-bottom:auto;flex:none;display:flex;gap:8px;transform:translateY(20px);opacity:0;transition:all .4s var(--ease) .3s}
+.tt-ov.on .tt-btns{transform:none;opacity:1}
 .turn{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:linear-gradient(135deg,#ff9f43,#ffb81c);color:#1b1300;border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--sh);animation:up .5s var(--spring)}
 .turn b{font:400 26px/1.1 Anton,sans-serif}.turn span{font-weight:700}
 .egg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s;cursor:pointer}
@@ -558,7 +581,7 @@ const pl=id=>P.find(p=>p.id===id)||{n:id,c:'#ccc'};
 let PLR={};
 const AVS=window.AVATARS||[];
 function avInner(id){const d=PLR[id]||{};if(d.photo)return `<img src="${esc(img(d.photo))}" alt="">`;const a=d.avatar&&AVS.find(x=>x.id===d.avatar);return a?a.svg:esc(pl(id).n[0])}
-const av=(id,click)=>`<span class="av${click?' tap':''}${streak(id)>=2?' sad':''}" style="background:${pl(id).c}" ${click?`data-a="avatar" data-p="${id}" role="button" tabindex="0" aria-label="Change ${esc(pl(id).n)}'s avatar"`:'aria-hidden="true"'}>${avInner(id)}</span>`;
+const av=(id,click)=>`<span class="av${click?' tap':''}${streak(id)>=2?' sad':''}" style="background:${pl(id).c}" ${click?`data-a="pcard" data-p="${id}" role="button" tabindex="0" aria-label="Open ${esc(pl(id).n)}'s player card"`:'aria-hidden="true"'}>${avInner(id)}</span>`;
 const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 const URLS={},want=new Set();let wantT=0;
 function img(id){if(!id)return'';if(URLS[id])return URLS[id];want.add(id);clearTimeout(wantT);wantT=setTimeout(sign,50);return BLANK}
@@ -683,7 +706,7 @@ function renderScores(){
   let pos=0,prev=null;
   const tie=rows[0].fx===rows[1].fx&&rows[0].drinks===rows[1].drinks;
   const lead=rows.map((r,i)=>{if(!prev||r.fx!==prev.fx||r.drinks!==prev.drinks)pos=i+1;prev=r;
-    return `<div class="lr ${pos===1&&!tie?'first':''}"><div class="pos">${pos}</div>${av(r.p.id)}<div><div class="nm">${esc(r.p.n)}</div><div class="st">${r.drinks} of ${PUBS.length} drinks · ${r.putts} putted${r.lates?` · ${r.lates} late`:''}</div><div class="prog"><i style="width:${r.drinks/PUBS.length*100}%"></i></div></div><div class="fx"><b>${r.fx}</b><span>forfeit${r.fx===1?'':'s'}</span></div></div>`}).join('');
+    return `<div class="lr ${pos===1&&!tie?'first':''}" data-a="pcard" data-p="${r.p.id}" role="button" tabindex="0"><div class="pos">${pos}</div>${av(r.p.id)}<div><div class="nm">${esc(r.p.n)}</div><div class="st">${r.drinks} of ${PUBS.length} drinks · ${r.putts} putted${r.lates?` · ${r.lates} late`:''}</div><div class="prog"><i style="width:${r.drinks/PUBS.length*100}%"></i></div></div><div class="fx"><b>${r.fx}</b><span>forfeit${r.fx===1?'':'s'}</span></div></div>`}).join('');
   const head='<tr><th>Player</th>'+PUBS.map((_,i)=>`<th class="${i===S.pub?'cur':''}">${i+1}</th>`).join('')+'<th>Fx</th></tr>';
   const body=P.map(p=>'<tr><td>'+esc(p.n)+'</td>'+PUBS.map((_,h)=>{const r=round(p.id,h),n=forfeitsAt(p.id,h).length;
     let t='·',c='';if(r&&r.finishedAt){t=late(r)?'late':'✓';c=late(r)?'c-late':'c-ok'}else if(r&&r.drink)t='…';
@@ -930,6 +953,39 @@ function softCheck(r){
   d.querySelector('[data-y]').onclick=()=>d.remove();
   d.querySelector('[data-n]').onclick=()=>{r.checked=false;const i=$('#f-drink');if(i){i.value='';i.dispatchEvent(new Event('input'));i.focus()}d.remove()};
 }
+function playerCard(pid){
+  const p=pl(pid),st=stats(pid),d=PLR[pid]||{},a=d.avatar&&AVS.find(x=>x.id===d.avatar);
+  const rows=P.map(x=>({id:x.id,...stats(x.id)})).sort((a,b)=>a.fx-b.fx||b.drinks-a.drinks),rank=rows.findIndex(x=>x.id===pid)+1;
+  const mine=Object.values(R).filter(r=>r.player===pid),ts=mine.map(dur).filter(x=>x!=null&&x>=0);
+  const fast=ts.length?Math.min(...ts):null,avg=ts.length?ts.reduce((s,x)=>s+x,0)/ts.length:null;
+  const types={};mine.forEach(r=>{if(r.type)types[r.type]=(types[r.type]||0)+1});const fav=Object.entries(types).sort((a,b)=>b[1]-a[1])[0];
+  const dbl=mine.filter(r=>r.dbl).length,putt=st.drinks?Math.round(st.putts/Math.max(1,mine.filter(r=>r.drink).length)*100):0;
+  const titles=['Club Champion','Contender','Dark Horse','Wooden Spoon'];
+  const title=a?a.name:(st.fx===0&&st.drinks>2?'Steady Hand':titles[Math.min(rank-1,3)]);
+  const bar=(lab,val,pct,show)=>`<div class="tt-r"><span>${lab}</span><i><b style="width:${Math.max(0,Math.min(100,pct))}%"></b></i><em>${show}</em></div>`;
+  const art=d.photo?`<img src="${esc(img(d.photo))}" alt="">`:a?a.svg.replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" '):`<span class="tt-ini">${esc(p.n[0])}</span>`;
+  const ov=document.createElement('div');ov.className='tt-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',p.n+' player card');
+  ov.innerHTML=`<div class="tt" style="--pc:${p.c}">
+    <div class="tt-top"><span class="tt-no">#${rank}</span><h3>${esc(p.n)}</h3><span class="tt-fx">${st.fx}<small>forfeits</small></span></div>
+    <div class="tt-art ${streak(pid)>=2?'sad':''}">${art}<div class="tt-name">${esc(title)}</div></div>
+    <div class="tt-stats">
+      ${bar('Drinks sunk',st.drinks,st.drinks/PUBS.length*100,st.drinks+' / '+PUBS.length)}
+      ${bar('Fastest pint',fast,fast?100-fast/LIMIT*100:0,fast!=null?mm(fast):'–')}
+      ${bar('Average pace',avg,avg?100-avg/LIMIT*100:0,avg!=null?mm(avg):'–')}
+      ${bar('Putt-out rate',putt,putt,putt+'%')}
+      ${bar('Doubles taken',dbl,dbl*20,String(dbl))}
+      ${bar('Forfeit shots',st.fx,st.fx*15,String(st.fx))}
+    </div>
+    <div class="tt-foot">Favourite: <b>${fav?esc(fav[0]):'yet to be decided'}</b></div>
+  </div>
+  <div class="tt-btns"><button class="btn ghost sm" data-x="chg">Change avatar</button><button class="btn sm" data-x="cl">Close</button></div>`;
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  const bye=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),350)};
+  ov.addEventListener('click',e=>{if(e.target===ov)bye()});
+  ov.querySelector('[data-x=cl]').onclick=bye;ov.querySelector('[data-x=chg]').onclick=()=>{bye();avatarSheet(pid)};
+  const k=e=>{if(e.key==='Escape'){bye();removeEventListener('keydown',k)}};addEventListener('keydown',k);
+  ov.querySelector('[data-x=cl]').focus();
+}
 function issues(h){
   const out=[];
   for(const p of P){const r=round(p.id,h),has=reason=>forfeitsAt(p.id,h).some(([,f])=>f.reason===reason);
@@ -972,6 +1028,7 @@ document.addEventListener('click',e=>{
   else if(a==='down')renderRoute.move(+t.dataset.i,1);
   else if(a==='rm'){if(guard())renderRoute.rm(+t.dataset.i)}
   else if(a==='avatar')avatarSheet(p);
+  else if(a==='pcard')playerCard(p);
   else if(a==='drink')drinkSheet(p,h);
   else if(a==='fin'){if(!guard())return;const r=round(p,h);
     if(r.finishedAt)setRound(p,h,{finishedAt:null,startedAt:null,limitAt:null});
@@ -980,7 +1037,7 @@ document.addEventListener('click',e=>{
   else if(a==='forfeit')forfeitSheet(p,h);
   else if(a==='editf')forfeitSheet(null,null,null,t.dataset.id);
 });
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tap')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.dataset.a){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='putt'){if(guard()){const sw=t.closest('.switch');setTimeout(()=>setRound(t.dataset.p,S.pub,{putted:t.checked}),280)}else t.checked=!t.checked}});
 function moveInd(){const b=document.querySelector('nav button[aria-selected=true]'),ind=$('#ind');if(b){ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}}
 function show(v){view=v;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
@@ -1045,7 +1102,7 @@ function drawLand(){
 let squadKey='';
 function drawSquad(){
   const k=JSON.stringify(PLR)+me+P.map(p=>streak(p.id)).join()+Object.keys(URLS).length;if(k===squadKey)return;squadKey=k;
-  $('#l-squad').innerHTML=P.map((p,i)=>`<div style="animation-delay:${.45+i*.08}s">${av(p.id).replace('style="background:',`style="animation-delay:${i*.3}s;background:`)}${esc(p.n)}<small>${p.id===me?'You':'Ready'}</small></div>`).join('');
+  $('#l-squad').innerHTML=P.map((p,i)=>`<div style="animation-delay:${.45+i*.08}s" data-a="pcard" data-p="${p.id}" role="button" tabindex="0">${av(p.id).replace('style="background:',`style="animation-delay:${i*.3}s;background:`)}${esc(p.n)}<small>${p.id===me?'You':'Ready'}</small></div>`).join('');
 }
 function showLand(){
   const L=$('#land');
