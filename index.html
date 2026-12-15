@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215170317">
+<meta name="build" content="20261215170514">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -938,7 +938,8 @@ const undoLabel=o=>{const id=o.id,v=o.prev==null?'added':o.next==null?'removed':
 let lastUndo=null;
 function showUndo(){const g=undoGroup;undoGroup=null;if(!g||!g.ops.length)return;lastUndo=g;
   let e=document.getElementById('undo');if(!e){e=document.createElement('div');e.id='undo';e.className='undo';e.setAttribute('role','status');document.body.appendChild(e)}
-  e.innerHTML=`<span>${esc(undoLabel(g.ops[0]))}</span><button type="button">Undo</button>`;e.classList.add('on');document.body.classList.add('has-undo');
+  const tt=$('#toast'),said=tt&&tt.classList.contains('on')?tt.textContent:'';if(said)tt.classList.remove('on');
+  e.innerHTML=`<span>${esc(said&&said.length<42?said:undoLabel(g.ops[0]))}</span><button type="button">Undo</button>`;e.classList.add('on');document.body.classList.add('has-undo');
   e.querySelector('button').onclick=()=>{hideUndo();doUndo(g)};clearTimeout(undoT);undoT=setTimeout(hideUndo,7000)}
 function hideUndo(){const e=document.getElementById('undo');if(e)e.classList.remove('on');document.body.classList.remove('has-undo')}
 function doUndo(g){if(!g||lastUndo!==g)return;lastUndo=null;undoNo=true;
