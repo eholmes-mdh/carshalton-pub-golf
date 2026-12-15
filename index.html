@@ -258,11 +258,12 @@ sup{color:var(--red);font-weight:700}
 .cap{color:var(--mute);font-size:14px;margin:4px 0 14px}
 .tour{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px;padding-top:2px}
 .tour .field{margin-top:12px}
+.tour.ro{padding:14px 16px}.tour.ro b{display:block;font-size:18px}.tour.ro .lbl{margin-bottom:2px}
 input[type=date].input,input[type=time].input{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
 .dl{display:flex;flex-wrap:wrap;gap:4px 12px}.dl a{display:inline-flex;gap:4px;align-items:center}.dl svg{width:14px;height:14px}
 .ring.paused .t b{color:var(--mute);animation:pulse 1.6s ease-in-out infinite}
-@media(max-width:620px){.tour{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.tour{grid-template-columns:minmax(0,1fr)}.tour.ro{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tour.ro b{font-size:15px}}
 .route.ed li{grid-template-columns:40px minmax(0,1fr) auto}
 .btn.ic{min-width:38px;min-height:38px;padding:0;font-size:17px}
 .route.ed li.cur{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--amber)}
@@ -577,7 +578,8 @@ function renderRoute(){
   const R0=Object.assign({},DEFAULT_ROUTE,ROUTE);
   const has=pid=>Object.values(R).some(r=>r.pub===pid)||Object.values(F).some(f=>f.pub===pid);
   $('#v-route').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 class="title" style="margin:0">The route</h2><button class="btn ${editing?'':'ghost'} sm" data-a="edit">${editing?IC.check+' Done':'Edit route'}</button></div>
-  <div class="card tour">
+  ${editing?'':`<div class="card tour ro"><div><span class="lbl">Date</span><b>${esc(new Date(TEE).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b></div><div><span class="lbl">Tee off</span><b>${esc(R0.time)}</b></div><div><span class="lbl">Time per pub</span><b>${esc(R0.mins)} minutes</b></div></div>`}
+  <div class="card tour ${editing?'':'hide'}">
     <div class="field"><label for="r-date">Date</label><input class="input" type="date" id="r-date" value="${esc(R0.date)}"></div>
     <div class="field"><label for="r-time">Tee off</label><input class="input" type="time" id="r-time" value="${esc(R0.time)}"></div>
     <div class="field"><label for="r-mins">Time per pub</label><div class="selwrap"><select class="input" id="r-mins">${[10,15,20,25,30,35,40,45,60].map(m=>`<option value="${m}" ${m===+R0.mins?'selected':''}>${m} minutes</option>`).join('')}</select></div></div>
