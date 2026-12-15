@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215161809">
+<meta name="build" content="20261215162558">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -100,7 +100,7 @@ header .wrap{display:flex;align-items:center;gap:14px;position:relative;z-index:
 .logo svg{width:32px;height:32px}
 header h1{font-size:clamp(28px,6.5vw,46px)}
 header p{margin:2px 0 0;font-weight:600;font-size:15px;opacity:.85}
-nav{position:sticky;top:0;z-index:10;background:rgba(8,42,29,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+nav{position:sticky;top:env(safe-area-inset-top);z-index:10;background:rgba(8,42,29,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
 nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;position:relative}
 nav .wrap::-webkit-scrollbar{display:none}
 nav button{background:none;border:0;color:var(--mute);flex:none;padding:0 14px;min-height:52px;font-weight:600;cursor:pointer;transition:color .2s}
@@ -354,8 +354,12 @@ sup{color:var(--red);font-weight:700}
 .avopt small{font-size:12px;font-weight:600;line-height:1.2;text-align:center}
 .avpick{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font:600 13px Barlow,sans-serif;cursor:pointer;padding:4px}
 .avpick .av{width:52px;height:52px;font-size:22px}
-.land{position:fixed;inset:0;z-index:76;overflow:auto;background:linear-gradient(180deg,#0b2f22 0%,#0f4430 45%,#0a3324 100%);transition:opacity .5s,visibility .5s,transform .6s var(--ease);padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
-.land.off{opacity:0;visibility:hidden;transform:scale(1.06)}
+.land{position:relative;min-height:100vh;min-height:100dvh;z-index:76;overflow:hidden;background:linear-gradient(180deg,#0b2f22 0%,#0f4430 45%,#0a3324 100%);transition:opacity .5s,visibility .5s,transform .6s var(--ease);padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+/* landing is in normal page flow (not a fixed scroll box): iOS home-screen apps mis-aim taps inside fixed scrolling layers */
+.land.off{display:none}
+.land.leaving{opacity:0;transform:scale(1.06);pointer-events:none}
+body:has(>.land:not(.off))>:is(header,nav,main){display:none}
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#082a1d;z-index:11;pointer-events:none}
 .lwrap{max-width:520px;margin:0 auto;text-align:center;position:relative;z-index:1}
 .sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5;animation:tw 3s ease-in-out infinite}
 .sky i:nth-child(1){left:12%;top:8%}.sky i:nth-child(2){left:30%;top:4%;animation-delay:.6s}.sky i:nth-child(3){left:72%;top:10%;animation-delay:1.2s}.sky i:nth-child(4){left:88%;top:5%;animation-delay:.3s}.sky i:nth-child(5){left:55%;top:14%;animation-delay:1.8s}.sky i:nth-child(6){left:8%;top:20%;animation-delay:2.2s}
@@ -381,7 +385,7 @@ sup{color:var(--red);font-weight:700}
 .course{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0;animation:up .7s var(--ease) both .4s}
 .course span{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14.5px}
 .course b{color:var(--amber)}
-.squad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.squad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:30px}
 .squad div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;animation:up .6s var(--spring) both}
 .squad .av{width:54px;height:54px;font-size:26px;animation:bob 2.4s ease-in-out infinite}
 .squad small{font-size:12px;color:var(--ok);font-weight:700}
@@ -1231,9 +1235,9 @@ function showLand(){
   const L=$('#land');
   squadKey='';drawSquad();
   $('#l-me').textContent=me?'Signed in as '+pl(me).n:'';
-  L.classList.remove('off');drawLand();
+  L.classList.remove('off','leaving');scrollTo(0,0);drawLand();
 }
-$('#l-go').onclick=()=>{$('#land').classList.add('off');burst($('#l-go'));scrollTo(0,0);};
+$('#l-go').onclick=()=>{const L=$('#land');burst($('#l-go'));L.classList.add('leaving');setTimeout(()=>{L.classList.add('off');L.classList.remove('leaving');scrollTo(0,0);moveInd()},450)};
 const HECKLES=['You putt like my nan','Is that a pint or a lob wedge?','I\'ve seen better swings in a playground','Keep your head down and your glass up','Fore! As in four pints behind','That\'s a gimme. Not.','Grip it and sip it','My caddie fee is a pint, by the way'];
 let flagTaps=0,flagT=0;
 document.getElementById('flaghit').addEventListener('click',()=>{clearTimeout(flagT);flagT=setTimeout(()=>flagTaps=0,2500);
