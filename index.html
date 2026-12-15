@@ -250,6 +250,22 @@ sup{color:var(--red);font-weight:700}
 .burst{position:fixed;pointer-events:none;z-index:70;width:8px;height:8px;border-radius:2px;animation:fly .9s var(--ease) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .hide{display:none!important}
+.barbtn{background:linear-gradient(180deg,#fff,#e9efe9);color:#0a3324}
+.bar-ov{position:fixed;inset:0;z-index:86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:radial-gradient(circle at 50% 45%,rgba(60,45,5,.96),rgba(4,16,11,.97) 65%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .3s;text-align:center}
+.bar-ov.on .tt-btns{transform:none;opacity:1}
+.bar-ov.on{opacity:1}
+.bar-ov h2{font-size:clamp(32px,9vw,50px);color:var(--amber);text-shadow:0 4px 0 #06150f}
+.bar-stage{perspective:900px}
+.bar-card{--pc:#ffb81c;width:220px;border-radius:20px;padding:8px;background:linear-gradient(160deg,var(--pc),#fff 55%,var(--pc));box-shadow:0 20px 50px -15px #000,0 0 0 3px #06150f;color:#06150f;transition:box-shadow .3s}
+.bar-card.flip{animation:bflip .18s ease-out}
+@keyframes bflip{from{transform:rotateY(70deg) scale(.92);opacity:.6}}
+.bar-card.win{animation:bwin .7s var(--spring);box-shadow:0 0 0 3px #06150f,0 0 0 10px var(--amber),0 0 60px 10px rgba(255,184,28,.6)}
+@keyframes bwin{0%{transform:scale(.9)}50%{transform:scale(1.15) rotate(-3deg)}100%{transform:none}}
+.bc-art{aspect-ratio:1;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.bc-art svg,.bc-art img{width:100%;height:100%;object-fit:cover;display:block}
+.bc-art .tt-ini{font-size:110px}
+.bc-name{font:400 32px Anton,sans-serif;padding:6px 0 2px;background:#fffdf5;border-radius:0 0 14px 14px;margin-top:6px}
+.bar-msg{font-size:22px;font-weight:700;min-height:32px}.bar-msg b{color:var(--amber);font-family:Anton,sans-serif;font-weight:400;font-size:28px}
 .lr[data-a],.squad [data-a]{cursor:pointer}
 .tt-ov{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;padding:16px;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s;perspective:1200px;overflow:auto}
 .tt-ov.on{opacity:1}
@@ -578,7 +594,8 @@ let sb=null,me=null,S={pub:0,cur:null,startedAt:null,done:false},R={},F={},view=
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pl=id=>P.find(p=>p.id===id)||{n:id,c:'#ccc'};
-let PLR={};
+let PLR={},BAR={};
+const rounds=pid=>Object.values(BAR).filter(b=>b.player===pid).length;
 const AVS=window.AVATARS||[];
 function avInner(id){const d=PLR[id]||{};if(d.photo)return `<img src="${esc(img(d.photo))}" alt="">`;const a=d.avatar&&AVS.find(x=>x.id===d.avatar);return a?a.svg:esc(pl(id).n[0])}
 const av=(id,click)=>`<span class="av${click?' tap':''}${streak(id)>=2?' sad':''}" style="background:${pl(id).c}" ${click?`data-a="pcard" data-p="${id}" role="button" tabindex="0" aria-label="Open ${esc(pl(id).n)}'s player card"`:'aria-hidden="true"'}>${avInner(id)}</span>`;
@@ -654,6 +671,7 @@ function renderNow(){
       ${run?`${S.pausedAt?`<button class="btn sm" data-a="resume">${IC.play} Resume</button>`:`<button class="btn ghost sm" data-a="pause">${IC.pause} Pause</button>`}<button class="btn ghost sm" data-a="reset">${IC.stop} Stop</button>`:`<button class="btn" data-a="start">${IC.play} Start the ${LIMIT/6e4} minutes</button>`}
       ${h<PUBS.length-1?`<button class="btn ${run?'':'ghost'}" data-a="next">Next pub ${IC.next}</button>`:(S.done?'':`<button class="btn" data-a="finish">${IC.flag} Finish the tour</button>`)}
       ${h>0?`<button class="btn ghost sm" data-a="prev" aria-label="Back a hole">${IC.back}</button>`:''}
+      <button class="btn sm barbtn" data-a="bar">${IC.glass.replace('<svg','<svg width="18" height="18"')} Who's going to the bar?</button>
     </div>
   </div>
   <div class="players">${P.map(p=>card(p,h)).join('')}</div>`;
@@ -706,7 +724,7 @@ function renderScores(){
   let pos=0,prev=null;
   const tie=rows[0].fx===rows[1].fx&&rows[0].drinks===rows[1].drinks;
   const lead=rows.map((r,i)=>{if(!prev||r.fx!==prev.fx||r.drinks!==prev.drinks)pos=i+1;prev=r;
-    return `<div class="lr ${pos===1&&!tie?'first':''}" data-a="pcard" data-p="${r.p.id}" role="button" tabindex="0"><div class="pos">${pos}</div>${av(r.p.id)}<div><div class="nm">${esc(r.p.n)}</div><div class="st">${r.drinks} of ${PUBS.length} drinks · ${r.putts} putted${r.lates?` · ${r.lates} late`:''}</div><div class="prog"><i style="width:${r.drinks/PUBS.length*100}%"></i></div></div><div class="fx"><b>${r.fx}</b><span>forfeit${r.fx===1?'':'s'}</span></div></div>`}).join('');
+    return `<div class="lr ${pos===1&&!tie?'first':''}" data-a="pcard" data-p="${r.p.id}" role="button" tabindex="0"><div class="pos">${pos}</div>${av(r.p.id)}<div><div class="nm">${esc(r.p.n)}</div><div class="st">${r.drinks} of ${PUBS.length} drinks · ${r.putts} putted${r.lates?` · ${r.lates} late`:''}${rounds(r.p.id)?` · ${rounds(r.p.id)} round${rounds(r.p.id)>1?'s':''} bought`:''}</div><div class="prog"><i style="width:${r.drinks/PUBS.length*100}%"></i></div></div><div class="fx"><b>${r.fx}</b><span>forfeit${r.fx===1?'':'s'}</span></div></div>`}).join('');
   const head='<tr><th>Player</th>'+PUBS.map((_,i)=>`<th class="${i===S.pub?'cur':''}">${i+1}</th>`).join('')+'<th>Fx</th></tr>';
   const body=P.map(p=>'<tr><td>'+esc(p.n)+'</td>'+PUBS.map((_,h)=>{const r=round(p.id,h),n=forfeitsAt(p.id,h).length;
     let t='·',c='';if(r&&r.finishedAt){t=late(r)?'late':'✓';c=late(r)?'c-late':'c-ok'}else if(r&&r.drink)t='…';
@@ -800,6 +818,7 @@ function apply(id,data){
   if(id==='game/state'){S=Object.assign({pub:0,cur:null,startedAt:null,done:false},data||{});syncRoute()}
   else if(id==='game/route'){ROUTE=data||DEFAULT_ROUTE;syncRoute()}
   else if(id.startsWith('rounds/')){const k=id.slice(7);if(data)R[k]=data;else delete R[k]}
+  else if(id.startsWith('bar/')){const k=id.slice(4);if(data)BAR[k]=data;else delete BAR[k]}
   else if(id.startsWith('players/')){const k=id.slice(8);if(data)PLR[k]=data;else delete PLR[k];const b=document.getElementById('me');if(b&&me&&k===me)b.innerHTML=av(me)+'<span>'+esc(pl(me).n)+'</span>'}
   else if(id.startsWith('forfeits/')){const k=id.slice(9);if(data)F[k]=data;else delete F[k]}
 }
@@ -953,6 +972,29 @@ function softCheck(r){
   d.querySelector('[data-y]').onclick=()=>d.remove();
   d.querySelector('[data-n]').onclick=()=>{r.checked=false;const i=$('#f-drink');if(i){i.value='';i.dispatchEvent(new Event('input'));i.focus()}d.remove()};
 }
+function barSpin(){
+  if(!guard())return;
+  const pick=P[Math.floor(Math.random()*P.length)].id,steps=24+Math.floor(Math.random()*4)*0;
+  const startIdx=Math.floor(Math.random()*P.length);let total=steps;while((startIdx+total)%P.length!==P.findIndex(x=>x.id===pick))total++;
+  const ov=document.createElement('div');ov.className='bar-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',"Who's going to the bar");
+  ov.innerHTML=`<h2>Who's going to the bar?</h2><div class="bar-stage"><div class="bar-card" id="bcard"></div></div><div class="bar-msg" id="bmsg" aria-live="polite"></div><div class="tt-btns" id="bbtn"></div>`;
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  const card=ov.querySelector('#bcard');
+  const face=id=>{const p=pl(id),d=PLR[id]||{},a=d.avatar&&AVS.find(x=>x.id===d.avatar);
+    const art=d.photo?`<img src="${esc(img(d.photo))}" alt="">`:a?a.svg.replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" '):`<span class="tt-ini">${esc(p.n[0])}</span>`;
+    return `<div class="bc-art" style="background:${p.c}">${art}</div><div class="bc-name">${esc(p.n)}</div>`};
+  let i=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tickSnd=()=>{const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=900;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.05);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.06)};
+  const step=()=>{const id=P[(startIdx+i)%P.length].id;card.style.setProperty('--pc',pl(id).c);card.innerHTML=face(id);card.classList.remove('flip');void card.offsetWidth;card.classList.add('flip');tickSnd();
+    if(i>=total){land();return}
+    const t=i/total,delay=reduce?0:45+Math.pow(t,3)*650;i++;setTimeout(step,delay)};
+  const land=()=>{card.classList.add('win');burst(card);setTimeout(()=>burst(card),200);
+    const n=pl(pick).n;ov.querySelector('#bmsg').innerHTML=`<b>${esc(n)}</b> is getting them in!`;
+    w(()=>put('bar/'+newId(),{player:pick,pub:PIDS[S.pub],pubName:PUBS[S.pub],at:Date.now(),by:me||null}));
+    const bb=ov.querySelector('#bbtn');bb.innerHTML=`<button class="btn sm" data-x="ok">Cheers, ${esc(n)}!</button>`;bb.querySelector('[data-x=ok]').onclick=bye;bb.querySelector('[data-x=ok]').focus()};
+  const bye=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),350)};
+  setTimeout(step,350);
+}
 function playerCard(pid){
   const p=pl(pid),st=stats(pid),d=PLR[pid]||{},a=d.avatar&&AVS.find(x=>x.id===d.avatar);
   const rows=P.map(x=>({id:x.id,...stats(x.id)})).sort((a,b)=>a.fx-b.fx||b.drinks-a.drinks),rank=rows.findIndex(x=>x.id===pid)+1;
@@ -975,6 +1017,7 @@ function playerCard(pid){
       ${bar('Putt-out rate',putt,putt,putt+'%')}
       ${bar('Doubles taken',dbl,dbl*20,String(dbl))}
       ${bar('Forfeit shots',st.fx,st.fx*15,String(st.fx))}
+      ${bar('Rounds bought',rounds(pid),rounds(pid)*20,String(rounds(pid)))}
     </div>
     <div class="tt-foot">Favourite: <b>${fav?esc(fav[0]):'yet to be decided'}</b></div>
   </div>
@@ -1029,6 +1072,7 @@ document.addEventListener('click',e=>{
   else if(a==='rm'){if(guard())renderRoute.rm(+t.dataset.i)}
   else if(a==='avatar')avatarSheet(p);
   else if(a==='pcard')playerCard(p);
+  else if(a==='bar')barSpin();
   else if(a==='drink')drinkSheet(p,h);
   else if(a==='fin'){if(!guard())return;const r=round(p,h);
     if(r.finishedAt)setRound(p,h,{finishedAt:null,startedAt:null,limitAt:null});
@@ -1071,7 +1115,7 @@ async function pull(){
   const{data,error}=await sb.from('kv').select('id,data');
   if(error){banner.textContent='Can\'t reach the scorecard: '+error.message;return}
   clearTimeout(t10);
-  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};PLR={};
+  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};PLR={};BAR={};
   for(const r of data)apply(r.id,r.data);syncRoute();
   banner.textContent='';soon();
 }
