@@ -113,12 +113,19 @@ main{padding:20px 0 calc(60px + env(safe-area-inset-bottom))}
 .ring circle{fill:none;stroke-width:10}
 .ring .tr{stroke:rgba(0,0,0,.25)}
 .ring .pr{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .4s}
-.ring.warn .pr{stroke:var(--amber)}
+.ring.warn .pr{stroke:var(--red);animation:flash .8s steps(1) infinite}
+.ring.warn{border-radius:50%;animation:glow 1.6s ease-in-out infinite}
+@keyframes flash{50%{stroke:rgba(255,90,60,.25)}}
+@keyframes glow{50%{box-shadow:0 0 0 10px rgba(255,90,60,.18),0 0 40px rgba(255,90,60,.45)}}
 .ring.over .pr{stroke:var(--red)}
 .ring .t{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring .t b{font:400 46px/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .ring .t small{font-size:13px;color:var(--mute);font-weight:600;margin-top:4px}
-.ring.warn .t b{color:var(--amber);animation:pulse 1s ease-in-out infinite}
+.ring.warn .t b{color:var(--red);animation:blink .8s steps(1) infinite}
+.ring.warn .t small{color:var(--red)}
+@keyframes blink{50%{opacity:.25}}
+.hole.warn{box-shadow:var(--sh),inset 0 0 0 2px var(--red);animation:edge 1.6s ease-in-out infinite}
+@keyframes edge{50%{box-shadow:var(--sh),inset 0 0 0 2px rgba(255,90,60,.2)}}
 .ring.over .t b{color:var(--red)}
 .ring.over{animation:shake .5s var(--ease) 1}
 @keyframes pulse{50%{opacity:.55}}
@@ -243,6 +250,42 @@ sup{color:var(--red);font-weight:700}
 .burst{position:fixed;pointer-events:none;z-index:70;width:8px;height:8px;border-radius:2px;animation:fly .9s var(--ease) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .hide{display:none!important}
+.land{position:fixed;inset:0;z-index:76;overflow:auto;background:linear-gradient(180deg,#0b2f22 0%,#0f4430 45%,#0a3324 100%);transition:opacity .5s,visibility .5s,transform .6s var(--ease);padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.land.off{opacity:0;visibility:hidden;transform:scale(1.06)}
+.lwrap{max-width:520px;margin:0 auto;text-align:center;position:relative;z-index:1}
+.sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5;animation:tw 3s ease-in-out infinite}
+.sky i:nth-child(1){left:12%;top:8%}.sky i:nth-child(2){left:30%;top:4%;animation-delay:.6s}.sky i:nth-child(3){left:72%;top:10%;animation-delay:1.2s}.sky i:nth-child(4){left:88%;top:5%;animation-delay:.3s}.sky i:nth-child(5){left:55%;top:14%;animation-delay:1.8s}.sky i:nth-child(6){left:8%;top:20%;animation-delay:2.2s}
+@keyframes tw{50%{opacity:.1}}
+.scene{width:100%;max-width:420px;display:block;margin:0 auto -6px}
+.flag{transform-origin:251px 76px;animation:wave 1.4s ease-in-out infinite}
+@keyframes wave{50%{transform:skewY(-6deg) scaleX(.9)}}
+.ball{animation:roll 3.2s var(--ease) infinite}
+@keyframes roll{0%{transform:translate(120px,178px);opacity:0}10%{opacity:1}55%{transform:translate(236px,150px)}70%{transform:translate(250px,152px) scale(.7);opacity:1}80%,100%{transform:translate(250px,154px) scale(.2);opacity:0}}
+.bub{animation:rise 2s linear infinite}.b2{animation-delay:.7s}.b3{animation-delay:1.3s}
+@keyframes rise{from{transform:translateY(0);opacity:.8}to{transform:translateY(-30px);opacity:0}}
+.ltitle{font-size:clamp(46px,13vw,76px);line-height:.95;color:var(--amber);text-shadow:0 4px 0 #06150f,0 10px 30px rgba(0,0,0,.5);animation:up .7s var(--ease) both .1s}
+.lsub{color:var(--mute);font-weight:600;margin:10px 0 18px;animation:up .7s var(--ease) both .2s}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;animation:up .7s var(--ease) both .3s}
+.cd div{background:#06150f;border-radius:14px;padding:12px 4px 8px;box-shadow:inset 0 -3px 0 rgba(255,255,255,.06),0 8px 20px -10px #000}
+.cd b{display:block;font:400 clamp(36px,10vw,52px)/1 Anton,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.cd span{font-size:12.5px;color:var(--mute);font-weight:700}
+.cd b.tick{animation:tk .35s var(--ease)}
+@keyframes tk{from{transform:translateY(-30%);opacity:.3}}
+.cd.live{grid-template-columns:1fr}
+.cd.live div{background:linear-gradient(135deg,var(--amber2),var(--amber));color:#1b1300}
+.cd.live b{color:#1b1300;font-size:clamp(28px,8vw,40px)}.cd.live span{color:#1b1300}
+.course{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0;animation:up .7s var(--ease) both .4s}
+.course span{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14.5px}
+.course b{color:var(--amber)}
+.squad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.squad div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;animation:up .6s var(--spring) both}
+.squad .av{width:54px;height:54px;font-size:26px;animation:bob 2.4s ease-in-out infinite}
+.squad small{font-size:12px;color:var(--ok);font-weight:700}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.btn.enter{width:100%;min-height:62px;font-size:20px;border-radius:16px;animation:up .7s var(--ease) both .6s,throb 2s ease-in-out infinite 1.3s}
+.btn.enter svg{width:22px;height:22px}
+@keyframes throb{50%{box-shadow:0 0 0 10px rgba(255,184,28,.15),0 10px 30px -8px rgba(255,184,28,.8)}}
+.lme{color:var(--mute);font-size:14px;margin-top:12px}
 .cl{display:none;margin-top:6px;max-height:260px;overflow:auto;border-radius:12px;background:var(--bg2);box-shadow:inset 0 0 0 1.5px var(--line),0 12px 30px -12px rgba(0,0,0,.6);overscroll-behavior:contain;animation:fade .2s}
 .cl.on{display:block}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05);min-height:44px}
@@ -354,6 +397,35 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
     <p>Forfeits are shots, and they count towards the no-repeats rule too. Fewest forfeits wins.</p>
   </details>
 </main>
+<div class="land off" id="land">
+  <div class="sky"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="lwrap">
+    <svg class="scene" viewBox="0 0 400 190" aria-hidden="true">
+      <ellipse cx="200" cy="205" rx="300" ry="80" fill="#145a3f"/>
+      <ellipse cx="80" cy="200" rx="160" ry="60" fill="#0f4a33"/>
+      <ellipse cx="330" cy="205" rx="170" ry="62" fill="#11503a"/>
+      <ellipse cx="236" cy="150" rx="70" ry="16" fill="#1f7a55"/>
+      <ellipse cx="250" cy="150" rx="11" ry="4" fill="#06150f"/>
+      <rect x="248.5" y="62" width="3" height="88" rx="1.5" fill="#f4f7f2"/>
+      <path class="flag" d="M251.5 64 L292 76 L251.5 90 Z" fill="#ffb81c"/>
+      <text x="262" y="81" font-family="Anton" font-size="11" fill="#0a3324" class="flag">19</text>
+      <g class="ball"><circle cx="0" cy="0" r="7" fill="#fff"/><circle cx="-2" cy="-2" r="1" fill="#cfd8d3"/><circle cx="2" cy="1" r="1" fill="#cfd8d3"/></g>
+      <g transform="translate(96 96)">
+        <path d="M0 0h34l-4 52a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#ffb81c"/>
+        <path d="M0 0h34l-1 10H1z" fill="#fff8e1"/>
+        <path d="M-2 -6c4-8 12-8 16-3 4-6 14-6 18 2 3 6-2 11-34 7z" fill="#fff8e1"/>
+        <circle class="bub" cx="12" cy="40" r="2" fill="#fff6"/><circle class="bub b2" cx="22" cy="46" r="1.6" fill="#fff6"/><circle class="bub b3" cx="17" cy="30" r="1.3" fill="#fff6"/>
+      </g>
+    </svg>
+    <h1 class="ltitle">Carshalton<br>Pub Golf</h1>
+    <p class="lsub" id="l-sub"></p>
+    <div class="cd" id="l-cd"></div>
+    <div class="course" id="l-course"></div>
+    <div class="squad" id="l-squad"></div>
+    <button class="btn enter" id="l-go">Click to Enter Course <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <p class="lme" id="l-me"></p>
+  </div>
+</div>
 <div class="gate off" id="gate"><form class="gbox" id="gform">
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="22" r="7" fill="#fff"/><path d="M15 3v15" stroke="#0a3324" stroke-width="2.2"/><path d="M16 3l9 4-9 4z" fill="#0a3324"/></svg></div>
   <h2>Carshalton Pub Golf</h2><p>Players only. Pick your name and sign in.</p>
@@ -427,6 +499,7 @@ const IC={
  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.6M20 4v4.6h-4.6"/></svg>',
  glass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l-1.5 17a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M6.5 8h11"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
@@ -507,7 +580,7 @@ function renderNow(){
     </div>
     <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="t"><b id="clk">30:00</b><small id="clks"></small></div></div>
     <div class="actions">
-      ${run?`${S.pausedAt?`<button class="btn sm" data-a="resume">${IC.play} Resume</button>`:`<button class="btn ghost sm" data-a="pause">${IC.pause} Pause</button>`}<button class="btn ghost sm" data-a="reset">${IC.redo} Restart</button>`:`<button class="btn" data-a="start">${IC.play} Start the ${LIMIT/6e4} minutes</button>`}
+      ${run?`${S.pausedAt?`<button class="btn sm" data-a="resume">${IC.play} Resume</button>`:`<button class="btn ghost sm" data-a="pause">${IC.pause} Pause</button>`}<button class="btn ghost sm" data-a="reset">${IC.stop} Stop</button>`:`<button class="btn" data-a="start">${IC.play} Start the ${LIMIT/6e4} minutes</button>`}
       ${h<PUBS.length-1?`<button class="btn ${run?'':'ghost'}" data-a="next">Next pub ${IC.next}</button>`:(S.done?'':`<button class="btn" data-a="finish">${IC.flag} Finish the tour</button>`)}
       ${h>0?`<button class="btn ghost sm" data-a="prev" aria-label="Back a hole">${IC.back}</button>`:''}
     </div>
@@ -549,9 +622,9 @@ function tick(force){
   }
   const left=curStart()+LIMIT-Date.now();
   const st=left<0?'over':left<WARN?'warn':'';
-  if(ring.dataset.st!==st||force){ring.className='ring '+st;ring.dataset.st=st}
+  if(ring.dataset.st!==st||force){ring.className='ring '+st;ring.dataset.st=st;const hc=$('.hole');if(hc)hc.classList.toggle('warn',st==='warn')}
   clk.textContent=(left<0?'+':'')+mm(left);
-  sub.textContent=S.pausedAt?'paused':left<0?'over time':'left';
+  sub.textContent=S.pausedAt?'paused':left<0?'over time':left<WARN?'last 5 minutes!':'left';
   ring.classList.toggle('paused',!!S.pausedAt);
   arc.style.strokeDashoffset=left<0?0:C*(1-left/LIMIT);
   if(left<0&&!tick.flag){tick.flag=true;if(!force)renderNow()}
@@ -777,8 +850,8 @@ document.addEventListener('click',e=>{
   if(a==='start'){if(guard())setState({startedAt:Date.now(),pausedAt:null})}
   else if(a==='pause'){if(guard()&&!S.pausedAt)setState({pausedAt:Date.now()})}
   else if(a==='resume'){if(guard()&&S.pausedAt)setState({startedAt:S.startedAt+(Date.now()-S.pausedAt),pausedAt:null})}
-  else if(a==='reset'){open(`<h3>Restart the clock?</h3><p class="sub">The ${LIMIT/6e4} minutes at ${esc(PUBS[h])} will start again from now.</p><div class="foot"><button class="btn" data-x="y">${IC.redo} Restart</button><button class="btn ghost" data-x="n">Cancel</button></div>`);
-    sheet.querySelector('[data-x=y]').onclick=()=>{close();if(guard())setState({startedAt:Date.now(),pausedAt:null})};sheet.querySelector('[data-x=n]').onclick=close}
+  else if(a==='reset'){open(`<h3>Stop the clock?</h3><p class="sub">It goes back to ${LIMIT/6e4}:00 at ${esc(PUBS[h])} and waits until you press Start.</p><div class="foot"><button class="btn warn" data-x="y">${IC.stop} Stop clock</button><button class="btn ghost" data-x="n">Cancel</button></div>`);
+    sheet.querySelector('[data-x=y]').onclick=()=>{close();if(guard())setState({startedAt:null,pausedAt:null})};sheet.querySelector('[data-x=n]').onclick=close}
   else if(a==='next')nextSheet(h+1,'Move to '+PUBS[h+1]);
   else if(a==='finish')nextSheet('done','Finish the tour');
   else if(a==='prev'){if(guard())setState({pub:h-1,startedAt:null,done:false})}
@@ -841,13 +914,34 @@ function startData(){
   setInterval(()=>{if(me)pull()},20000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me)pull()});
 }
+let landShown=false;
+function drawLand(){
+  const L=$('#land');if(!L||L.classList.contains('off'))return;
+  const t=TEE-Date.now(),cd=$('#l-cd');
+  $('#l-sub').textContent=new Date(TEE).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(S.done){cd.className='cd live';const w=P.map(p=>({p,...stats(p.id)})).sort((a,b)=>a.fx-b.fx||b.drinks-a.drinks)[0];cd.innerHTML=`<div><b>Tour complete</b><span>${esc(w.p.n)} takes the trophy</span></div>`}
+  else if(t<=0||S.startedAt||S.pub>0){cd.className='cd live';cd.innerHTML=`<div><b>Live now: hole ${S.pub+1}</b><span>${esc(PUBS[S.pub])}</span></div>`}
+  else{const v=[Math.floor(t/864e5),Math.floor(t%864e5/36e5),Math.floor(t%36e5/6e4),Math.floor(t%6e4/1e3)],lb=[v[0]===1?'day':'days','hours','mins','secs'];
+    if(cd.className!=='cd'||!cd.children.length){cd.className='cd';cd.innerHTML=lb.map(()=>'<div><b></b><span></span></div>').join('')}
+    [...cd.children].forEach((d,i)=>{const b=d.firstChild,val=String(v[i]).padStart(i?2:1,'0');if(b.textContent!==val){b.textContent=val;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}d.lastChild.textContent=lb[i]})}
+  const days=Math.ceil(t/864e5);
+  $('#l-course').innerHTML=`<span><b>${PUBS.length}</b> holes</span><span><b>${LIMIT/6e4}</b> min per hole</span><span>Tee off <b>${esc((ROUTE&&ROUTE.time)||'11:45')}</b></span><span>First tee: <b>${esc(PUBS[0])}</b></span>${t>0&&!S.startedAt?`<span><b>${days}</b> ${days===1?'day':'days'} to go</span>`:''}`;
+}
+function showLand(){
+  const L=$('#land');
+  $('#l-squad').innerHTML=P.map((p,i)=>`<div style="animation-delay:${.45+i*.08}s">${av(p.id).replace('class="av"',`class="av" style="animation-delay:${i*.3}s;background:${p.c}"`)}${esc(p.n)}<small>${p.id===me?'You':'Ready'}</small></div>`).join('');
+  $('#l-me').textContent=me?'Signed in as '+pl(me).n:'';
+  L.classList.remove('off');drawLand();
+}
+$('#l-go').onclick=()=>{$('#land').classList.add('off');burst($('#l-go'));scrollTo(0,0)};
+setInterval(drawLand,1000);
 function onSession(session){
   const email=session&&session.user&&session.user.email||'';
   me=session?email.split('@')[0]:null;
   const b=$('#me');
-  if(session){b.classList.remove('hide');b.innerHTML=av(me)+'<span>'+esc(pl(me).n)+'</span>';showGate(false);
+  if(session){b.classList.remove('hide');b.innerHTML=av(me)+'<span>'+esc(pl(me).n)+'</span>';showGate(false);if(!landShown){landShown=true;showLand()}
     if(sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(session.access_token);startData()}
-  else{b.classList.add('hide');showGate(true);banner.textContent=''}
+  else{b.classList.add('hide');showGate(true);banner.textContent='';landShown=false;$('#land').classList.add('off')}
 }
 (async()=>{
   const C=window.PUBGOLF||{};
