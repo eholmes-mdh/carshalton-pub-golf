@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215160928">
+<meta name="build" content="20261215161423">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -538,7 +538,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
-const P=[{id:'marc',n:'Marc',c:'#ffb81c'},{id:'conor',n:'Conor',c:'#6ee7a0'},{id:'steve',n:'Steve',c:'#7cc6ff'},{id:'garry',n:'Garry',c:'#ff9ecb'}];
+const P=[{id:'marc',n:'Marc',c:'#ffb81c',nick:'Brother Marc'},{id:'conor',n:'Conor',c:'#6ee7a0',nick:'Condog'},{id:'steve',n:'Steve',c:'#7cc6ff',nick:'Caveman'},{id:'garry',n:'Garry',c:'#ff9ecb',nick:'G-Woof'}];
 const DEFAULT_PUBS=['Whispering Moon','The Star','Dukes Head','Rose & Crown','Railway Tavern',"Working Men's Club",'The Palmerston','The Sun','The Hope','The Racehorse','Windsor Castle','The Greyhound','The Woodman','Corks and Kegs','Coach & Horses'];
 const DEFAULT_ROUTE={pubs:DEFAULT_PUBS.map((n,i)=>({id:'p'+(i+1),name:n})),date:'2026-12-18',time:'11:45',mins:30};
 let ROUTE=DEFAULT_ROUTE,PUBS=[],PIDS=[],LIMIT=30*60e3,TEE=0;
@@ -942,7 +942,7 @@ function forfeitSheet(p,h,reason,id){
 function avatarSheet(pid){
   const d=PLR[pid]||{};
   open(`<div class="ph-row">${av(pid)}<div><h3>${esc(pl(pid).n)}'s card</h3><p class="sub">Pick a nickname, a golfer or a photo</p></div></div>
-  <div class="field"><label for="f-nick">Card nickname</label><input class="input" data-nf id="f-nick" maxlength="24" autocomplete="off" placeholder="e.g. Contender" value="${esc(d.nick||'')}"><small style="color:var(--mute)">Shown on ${esc(pl(pid).n)}'s player card. Leave blank for an automatic title.</small></div>
+  <div class="field"><label for="f-nick">Card nickname</label><input class="input" data-nf id="f-nick" maxlength="24" autocomplete="off" placeholder="${esc(pl(pid).nick||'e.g. Contender')}" value="${esc(d.nick||'')}"><small style="color:var(--mute)">Shown on ${esc(pl(pid).n)}'s player card. Leave blank to use the default${pl(pid).nick?` (${esc(pl(pid).nick)})`:''}.</small></div>
   <div class="avgrid">${AVS.map(a=>`<button class="avopt ${d.avatar===a.id&&!d.photo?'sel':''}" data-id="${a.id}"><span class="av" style="background:${pl(pid).c}">${a.svg}</span><small>${esc(a.name)}</small></button>`).join('')}</div>
   ${photoField(d.photo)}
   <div class="foot"><button class="btn" id="f-save">Save</button><button class="btn ghost" data-x="close">Cancel</button>${d.avatar||d.photo?'<button class="btn ghost" data-x="clr">Use initial</button>':''}</div>`);
@@ -1068,7 +1068,7 @@ function playerCard(pid){
   const types={};mine.forEach(r=>{if(r.type)types[r.type]=(types[r.type]||0)+1});const fav=Object.entries(types).sort((a,b)=>b[1]-a[1])[0];
   const dbl=mine.filter(r=>r.dbl).length,putt=st.drinks?Math.round(st.putts/Math.max(1,mine.filter(r=>r.drink).length)*100):0;
   const titles=['Club Champion','Contender','Dark Horse','Wooden Spoon'];
-  const title=d.nick?d.nick:a?a.name:(st.fx===0&&st.drinks>2?'Steady Hand':titles[Math.min(rank-1,3)]);
+  const title=d.nick?d.nick:p.nick?p.nick:a?a.name:(st.fx===0&&st.drinks>2?'Steady Hand':titles[Math.min(rank-1,3)]);
   const bar=(lab,val,pct,show)=>`<div class="tt-r"><span>${lab}</span><i><b style="width:${Math.max(0,Math.min(100,pct))}%"></b></i><em>${show}</em></div>`;
   const art=d.photo?`<img src="${esc(img(d.photo))}" alt="">`:a?a.svg.replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" '):`<span class="tt-ini">${esc(p.n[0])}</span>`;
   const ov=document.createElement('div');ov.className='tt-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',p.n+' player card');
