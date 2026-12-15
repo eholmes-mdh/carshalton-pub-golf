@@ -250,6 +250,22 @@ sup{color:var(--red);font-weight:700}
 .burst{position:fixed;pointer-events:none;z-index:70;width:8px;height:8px;border-radius:2px;animation:fly .9s var(--ease) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .hide{display:none!important}
+.turn{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:linear-gradient(135deg,#ff9f43,#ffb81c);color:#1b1300;border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--sh);animation:up .5s var(--spring)}
+.turn b{font:400 26px/1.1 Anton,sans-serif}.turn span{font-weight:700}
+.egg{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s;cursor:pointer}
+.egg.on{opacity:1}
+.egg>div{text-align:center;transform:scale(.4) rotate(-8deg);transition:transform .5s var(--spring)}
+.egg.on>div{transform:none}
+.egg b{display:block;font:400 clamp(44px,13vw,88px)/1 Anton,sans-serif;color:var(--amber);text-shadow:0 5px 0 #06150f,0 12px 40px rgba(0,0,0,.6)}
+.egg span{display:block;font-weight:700;font-size:20px;margin-top:10px;color:#fff}
+.egg.red b{color:var(--red);animation:blink .3s steps(1) 4}
+.egg.soft b{color:#fff;font-size:clamp(36px,10vw,64px)}
+.quake main,.quake header,.quake nav{animation:quake .8s cubic-bezier(.36,.07,.19,.97)}
+@keyframes quake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-8px,3px) rotate(-1deg)}40%,60%{transform:translate(8px,-3px) rotate(1deg)}}
+.av.sad{position:relative;filter:grayscale(.85) brightness(.85)}
+.av.sad::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M34 80q16-14 32 0' stroke='%23123' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M38 52q2 14 0 18' stroke='%237cc6ff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.heckle{position:absolute;left:50%;top:6%;transform:translate(-30%,0) scale(.6);opacity:0;background:#fff;color:#0a3324;font-weight:700;padding:10px 14px;border-radius:16px 16px 16px 4px;max-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .4s var(--spring),opacity .25s;pointer-events:none;z-index:2}
+.heckle.on{opacity:1;transform:translate(-30%,0) scale(1)}
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .lrow label{margin:0;font-weight:600;font-size:15px;color:var(--mute)}
 .btn.dice{min-height:36px;padding:0 12px;font-size:14px}
@@ -432,6 +448,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
       <rect x="248.5" y="62" width="3" height="88" rx="1.5" fill="#f4f7f2"/>
       <path class="flag" d="M251.5 64 L292 76 L251.5 90 Z" fill="#ffb81c"/>
       <text x="262" y="81" font-family="Anton" font-size="11" fill="#0a3324" class="flag">19</text>
+      <rect id="flaghit" x="236" y="55" width="66" height="100" fill="transparent" style="cursor:pointer"/>
       <g class="ball"><circle cx="0" cy="0" r="7" fill="#fff"/><circle cx="-2" cy="-2" r="1" fill="#cfd8d3"/><circle cx="2" cy="1" r="1" fill="#cfd8d3"/></g>
       <g transform="translate(96 96)">
         <path d="M0 0h34l-4 52a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#ffb81c"/>
@@ -440,6 +457,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
         <circle class="bub" cx="12" cy="40" r="2" fill="#fff6"/><circle class="bub b2" cx="22" cy="46" r="1.6" fill="#fff6"/><circle class="bub b3" cx="17" cy="30" r="1.3" fill="#fff6"/>
       </g>
     </svg>
+    <div class="heckle" id="heckle" role="status"></div>
     <h1 class="ltitle">Carshalton<br>Pub Golf</h1>
     <p class="lsub" id="l-sub"></p>
     <div class="cd" id="l-cd"></div>
@@ -539,7 +557,7 @@ const pl=id=>P.find(p=>p.id===id)||{n:id,c:'#ccc'};
 let PLR={};
 const AVS=window.AVATARS||[];
 function avInner(id){const d=PLR[id]||{};if(d.photo)return `<img src="${esc(img(d.photo))}" alt="">`;const a=d.avatar&&AVS.find(x=>x.id===d.avatar);return a?a.svg:esc(pl(id).n[0])}
-const av=(id,click)=>`<span class="av${click?' tap':''}" style="background:${pl(id).c}" ${click?`data-a="avatar" data-p="${id}" role="button" tabindex="0" aria-label="Change ${esc(pl(id).n)}'s avatar"`:'aria-hidden="true"'}>${avInner(id)}</span>`;
+const av=(id,click)=>`<span class="av${click?' tap':''}${streak(id)>=2?' sad':''}" style="background:${pl(id).c}" ${click?`data-a="avatar" data-p="${id}" role="button" tabindex="0" aria-label="Change ${esc(pl(id).n)}'s avatar"`:'aria-hidden="true"'}>${avInner(id)}</span>`;
 const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 const URLS={},want=new Set();let wantT=0;
 function img(id){if(!id)return'';if(URLS[id])return URLS[id];want.add(id);clearTimeout(wantT);wantT=setTimeout(sign,50);return BLANK}
@@ -565,7 +583,7 @@ function burst(el){
 const rk=(p,pid)=>p+'_'+pid;
 const holeOf=pid=>PIDS.indexOf(pid);
 const curStart=()=>S.startedAt?(S.pausedAt?S.startedAt+(Date.now()-S.pausedAt):S.startedAt):null;
-const norm=s=>String(s||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\b(a|an|the|pint|pints|of|half|double|single|shot|shots|glass|bottle|large|small|with)\b/g,' ').replace(/\s+/g,' ').trim();
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').replace(/\b(a|an|the|pint|pints|of|half|double|single|shot|shots|glass|bottle|large|small|with)\b/g,' ').replace(/\s+/g,' ').trim();
 
 function history(p,skipR,skipF){
   const out=[];
@@ -599,7 +617,8 @@ function stats(p){
 /* ---------- views ---------- */
 function renderNow(){
   const h=S.pub,run=!!S.startedAt;
-  $('#v-now').innerHTML=`<div class="hole">
+  const half=Math.floor((PUBS.length-1)/2);
+  $('#v-now').innerHTML=`${h===half&&PUBS.length>2?`<div class="turn"><b>Making the turn at hole ${h+1}</b><span>Halfway round. Bacon roll time 🥓</span></div>`:''}<div class="hole">
     <div>
       <div class="eyebrow">${IC.flag.replace('<svg','<svg width="18" height="18"')} Hole ${h+1} of ${PUBS.length}${S.done?' · tour finished':''}</div>
       <h2>${esc(PUBS[h])}</h2>
@@ -822,7 +841,8 @@ function drinkSheet(p,h){
       const ty=sheet.querySelector('input[name=ty]:checked');
       await setRound(p,h,{drink:name,type:ty?ty.value:null,photo,dbl:$('#f-dbl').checked,note:$('#f-note').value.trim()});
       close();toast(pl(p).n+'\'s drink saved');
-      if(d&&d.level==='bad')setTimeout(()=>forfeitSheet(p,h,'Double-up drink'),420);
+      if(d&&d.level==='bad'){whistle();egg('RULE 2, YOU MUPPET','Same drink twice. Forfeit incoming.','red');shake();setTimeout(()=>forfeitSheet(p,h,'Double-up drink'),2500)}
+      else drinkEggs(name,ty?ty.value:'');
     }catch(err){toast(err.message||String(err));busy(btn,false,'Save drink')}};
 }
 function forfeitSheet(p,h,reason,id){
@@ -848,7 +868,9 @@ function forfeitSheet(p,h,reason,id){
     try{let photo=f.photo||null;const fl=$('#f-photo').files[0];if(fl)photo=await upload(fl);
       const rs=sheet.querySelector('input[name=rs]:checked');
       const data={player:who.value,pub:PIDS[h],pubName:PUBS[h],reason:rs?rs.value:REASONS[4],shot:inp.value.trim(),photo,at:f.at||Date.now()};
+      const fd=dup(who.value,data.shot,null,id);
       await w(()=>put('forfeits/'+(id||newId()),data));close();toast('Forfeit logged for '+pl(who.value).n);
+      if(fd&&fd.level==='bad'){whistle();egg('RULE 2, YOU MUPPET','That shot\'s been had already.','red');shake()}else drinkEggs(data.shot,'');
     }catch(err){toast(err.message||String(err));busy(btn,false,lab)}};
 }
 function avatarSheet(pid){
@@ -868,6 +890,27 @@ function avatarSheet(pid){
       await w(()=>put('players/'+pid,data));close();toast(pl(pid).n+'\'s avatar updated');
     }catch(err){toast(err.message||String(err));busy(btn,false,'Save avatar')}};
 }
+/* ---------- easter eggs ---------- */
+let AC=null;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function whistle(){const a=ac();if(!a)return;const t=a.currentTime;
+  [0,.45].forEach(o=>{const os=a.createOscillator(),lf=a.createOscillator(),lg=a.createGain(),g=a.createGain();
+    os.type='sine';os.frequency.value=2800;lf.frequency.value=34;lg.gain.value=160;lf.connect(lg);lg.connect(os.frequency);
+    g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.25,t+o+.03);g.gain.setValueAtTime(.25,t+o+(o?.55:.3));g.gain.linearRampToValueAtTime(0,t+o+(o?.6:.35));
+    os.connect(g);g.connect(a.destination);os.start(t+o);lf.start(t+o);os.stop(t+o+.7);lf.stop(t+o+.7)})}
+function egg(title,sub,kind){
+  const d=document.createElement('div');d.className='egg '+(kind||'');d.setAttribute('role','alert');
+  d.innerHTML=`<div><b>${esc(title)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div>`;
+  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+  const bye=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),400)};d.onclick=bye;setTimeout(bye,kind==='red'?2400:3000);
+  if(kind!=='red')for(let i=0;i<3;i++)setTimeout(()=>burst(d.firstChild),i*250);
+}
+function shake(){document.body.classList.remove('quake');void document.body.offsetWidth;document.body.classList.add('quake');setTimeout(()=>document.body.classList.remove('quake'),900)}
+function drinkEggs(name,type){
+  if(/j[äa]ger|sambuca/i.test(name||'')){shake();setTimeout(()=>egg('Oh, it\'s THAT kind of day',null,'amber'),250);return}
+  if(/wine|fizz/i.test(type||'')||/pimm/i.test(name||''))setTimeout(()=>egg('Lovely','Will you be wanting a cucumber sandwich with that?','soft'),200);
+}
+function streak(p){let n=0;for(let h=0;h<=S.pub&&h<PUBS.length;h++){const f=forfeitsAt(p,h).length,r=round(p,h);if(f)n++;else if(r&&r.finishedAt&&!late(r)&&r.putted)n=0}return n}
 function rollDrink(inp,p,skipR,skipF,shots,onType){
   const pool=CAT.filter(x=>shots?x.t==='Shot':(x.t!=='Shot'&&!/alcohol-free/i.test(x.t))).filter(x=>!dup(p,x.n,skipR,skipF));
   if(!pool.length){toast('Nothing left on the list that '+pl(p).n+' hasn\'t had!');return}
@@ -931,7 +974,7 @@ document.addEventListener('click',e=>{
   else if(a==='drink')drinkSheet(p,h);
   else if(a==='fin'){if(!guard())return;const r=round(p,h);
     if(r.finishedAt)setRound(p,h,{finishedAt:null,startedAt:null,limitAt:null});
-    else{const cs=curStart(),isLate=cs&&Date.now()>cs+LIMIT;if(!isLate)burst(t);
+    else{const cs=curStart(),isLate=cs&&Date.now()>cs+LIMIT;if(!isLate)burst(t);if(cs&&Date.now()-cs<2*60e3)setTimeout(()=>egg('HOLE IN ONE!',pl(p).n+' sank it in '+mm(Date.now()-cs)),150);
       setRound(p,h,{finishedAt:Date.now(),startedAt:cs||null,limitAt:cs?cs+LIMIT:null});if(isLate)forfeitSheet(p,h,REASONS[0])}}
   else if(a==='forfeit')forfeitSheet(p,h);
   else if(a==='editf')forfeitSheet(null,null,null,t.dataset.id);
@@ -1003,7 +1046,11 @@ function showLand(){
   $('#l-me').textContent=me?'Signed in as '+pl(me).n:'';
   L.classList.remove('off');drawLand();
 }
-$('#l-go').onclick=()=>{$('#land').classList.add('off');burst($('#l-go'));scrollTo(0,0)};
+$('#l-go').onclick=()=>{$('#land').classList.add('off');burst($('#l-go'));scrollTo(0,0);};
+const HECKLES=['You putt like my nan','Is that a pint or a lob wedge?','I\'ve seen better swings in a playground','Keep your head down and your glass up','Fore! As in four pints behind','That\'s a gimme. Not.','Grip it and sip it','My caddie fee is a pint, by the way'];
+let flagTaps=0,flagT=0;
+document.getElementById('flaghit').addEventListener('click',()=>{clearTimeout(flagT);flagT=setTimeout(()=>flagTaps=0,2500);
+  if(++flagTaps>=7){flagTaps=0;const b=$('#heckle');b.textContent=HECKLES[Math.floor(Math.random()*HECKLES.length)];b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(b.t);b.t=setTimeout(()=>b.classList.remove('on'),3200)}});
 setInterval(drawLand,1000);
 function onSession(session){
   const email=session&&session.user&&session.user.email||'';
