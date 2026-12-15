@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215164601">
+<meta name="build" content="20261215164706">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -948,9 +948,8 @@ function drinkSheet(p,h){
 function forfeitSheet(p,h,reason,id){
   const f=id?F[id]:{player:p,pub:PIDS[h],reason:reason||REASONS[0]};
   if(!f)return;p=f.player;h=holeOf(f.pub);if(h<0){toast('That pub is no longer on the route.');return}
-  const opts=P.map(x=>`<option value="${x.id}" ${x.id===p?'selected':''}>${esc(x.n)}</option>`).join('');
   open(`<h3>Forfeit shot</h3><p class="sub">Hole ${h+1} · ${esc(PUBS[h])}. Shots count towards no repeats too.</p>
-  <form id="fm"><div class="field"><label for="f-p">Who's drinking it?</label><div class="selwrap"><select class="input" id="f-p">${opts}</select></div></div>
+  <form id="fm"><div class="field"><span class="lbl">Who's drinking it?</span><div class="ph-row">${av(p)}<b style="font-size:18px">${esc(pl(p).n)}</b></div><input type="hidden" id="f-p" value="${esc(p)}"></div>
   <div class="field"><span class="lbl">Why?</span><div class="pills" role="radiogroup">${REASONS.map((x,i)=>`<label><input type="radio" name="rs" value="${esc(x)}" ${x===f.reason?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div></div>
   <div class="field"><div class="lrow"><label for="f-shot">Which shot?</label><button type="button" class="btn ghost sm dice" id="f-rand">${IC.dice} Random shot</button></div><input class="input" id="f-shot" autocomplete="off" value="${esc(f.shot||'')}" placeholder="Start typing: Sambuca, tequila…"></div>
   <div class="msg" id="f-dup"></div>
