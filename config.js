@@ -4,5 +4,5 @@ window.PUBGOLF = {
   url: 'https://YOUR-PROJECT.supabase.co',
   key: 'YOUR-PUBLISHABLE-OR-ANON-KEY',
   // Players sign in as marc@<domain>, conor@<domain> etc. No emails are ever sent to these addresses.
-  domain: 'pubgolf.example.com'
+  domain: 'pubgolf.mdhconsulting.co.uk'
 };
