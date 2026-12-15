@@ -250,6 +250,17 @@ sup{color:var(--red);font-weight:700}
 .burst{position:fixed;pointer-events:none;z-index:70;width:8px;height:8px;border-radius:2px;animation:fly .9s var(--ease) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .hide{display:none!important}
+.av{overflow:hidden}
+.av svg,.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.tap{cursor:pointer;transition:transform .2s var(--spring)}
+.av.tap:hover{transform:scale(1.08)}
+.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.avopt{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;border-radius:14px;cursor:pointer;font:inherit}
+.avopt .av{width:64px;height:64px;box-shadow:0 0 0 3px transparent;transition:box-shadow .2s,transform .25s var(--spring)}
+.avopt.sel .av{box-shadow:0 0 0 3px var(--amber);transform:scale(1.08)}
+.avopt small{font-size:12px;font-weight:600;line-height:1.2;text-align:center}
+.avpick{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font:600 13px Barlow,sans-serif;cursor:pointer;padding:4px}
+.avpick .av{width:52px;height:52px;font-size:22px}
 .land{position:fixed;inset:0;z-index:76;overflow:auto;background:linear-gradient(180deg,#0b2f22 0%,#0f4430 45%,#0a3324 100%);transition:opacity .5s,visibility .5s,transform .6s var(--ease);padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .land.off{opacity:0;visibility:hidden;transform:scale(1.06)}
 .lwrap{max-width:520px;margin:0 auto;text-align:center;position:relative;z-index:1}
@@ -439,6 +450,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 <div class="toast" id="toast" role="status"></div>
 <script src="config.js"></script>
 <script src="drinks.js"></script>
+<script src="avatars.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
@@ -511,7 +523,10 @@ let sb=null,me=null,S={pub:0,cur:null,startedAt:null,done:false},R={},F={},view=
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pl=id=>P.find(p=>p.id===id)||{n:id,c:'#ccc'};
-const av=id=>`<span class="av" style="background:${pl(id).c}" aria-hidden="true">${esc(pl(id).n[0])}</span>`;
+let PLR={};
+const AVS=window.AVATARS||[];
+function avInner(id){const d=PLR[id]||{};if(d.photo)return `<img src="${esc(img(d.photo))}" alt="">`;const a=d.avatar&&AVS.find(x=>x.id===d.avatar);return a?a.svg:esc(pl(id).n[0])}
+const av=(id,click)=>`<span class="av${click?' tap':''}" style="background:${pl(id).c}" ${click?`data-a="avatar" data-p="${id}" role="button" tabindex="0" aria-label="Change ${esc(pl(id).n)}'s avatar"`:'aria-hidden="true"'}>${avInner(id)}</span>`;
 const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 const URLS={},want=new Set();let wantT=0;
 function img(id){if(!id)return'';if(URLS[id])return URLS[id];want.add(id);clearTimeout(wantT);wantT=setTimeout(sign,50);return BLANK}
@@ -594,7 +609,7 @@ function card(p,h){
   const fin=r&&r.finishedAt,lt=late(r),has=r&&r.drink;
   const cls=lt||(over&&!fin)?'bad':(fin&&r.putted?'good':'');
   return `<div class="pc ${cls}" id="pc-${p.id}">
-    <div class="ph-row">${av(p.id)}<h3>${esc(p.n)}</h3>${fx.length?`<span class="chip bad">${fx.length} forfeit${fx.length>1?'s':''}</span>`:''}</div>
+    <div class="ph-row">${av(p.id,1)}<h3>${esc(p.n)}</h3>${fx.length?`<span class="chip bad">${fx.length} forfeit${fx.length>1?'s':''}</span>`:''}</div>
     ${r&&r.photo?`<img class="shot" src="${esc(img(r.photo))}" alt="${esc(p.n)}'s drink at ${esc(PUBS[h])}" loading="lazy">`:''}
     ${has?`<div class="drink">${esc(r.drink)}</div>${r.note?`<div style="color:var(--mute);margin-top:-6px">${esc(r.note)}</div>`:''}`:`<div class="none">${IC.glass.replace('<svg','<svg width="20" height="20"')} No drink logged yet</div>`}
     <div class="chips">
@@ -729,6 +744,7 @@ function apply(id,data){
   if(id==='game/state'){S=Object.assign({pub:0,cur:null,startedAt:null,done:false},data||{});syncRoute()}
   else if(id==='game/route'){ROUTE=data||DEFAULT_ROUTE;syncRoute()}
   else if(id.startsWith('rounds/')){const k=id.slice(7);if(data)R[k]=data;else delete R[k]}
+  else if(id.startsWith('players/')){const k=id.slice(8);if(data)PLR[k]=data;else delete PLR[k];const b=document.getElementById('me');if(b&&me&&k===me)b.innerHTML=av(me)+'<span>'+esc(pl(me).n)+'</span>'}
   else if(id.startsWith('forfeits/')){const k=id.slice(9);if(data)F[k]=data;else delete F[k]}
 }
 async function put(id,data){apply(id,data);render();const{error}=await sb.from('kv').upsert({id,data,updated_at:new Date().toISOString()});if(error)throw error}
@@ -819,6 +835,23 @@ function forfeitSheet(p,h,reason,id){
       await w(()=>put('forfeits/'+(id||newId()),data));close();toast('Forfeit logged for '+pl(who.value).n);
     }catch(err){toast(err.message||String(err));busy(btn,false,lab)}};
 }
+function avatarSheet(pid){
+  const d=PLR[pid]||{};
+  open(`<div class="ph-row">${av(pid)}<div><h3>${esc(pl(pid).n)}'s avatar</h3><p class="sub">Pick a golfer or use a photo</p></div></div>
+  <div class="avgrid">${AVS.map(a=>`<button class="avopt ${d.avatar===a.id&&!d.photo?'sel':''}" data-id="${a.id}"><span class="av" style="background:${pl(pid).c}">${a.svg}</span><small>${esc(a.name)}</small></button>`).join('')}</div>
+  ${photoField(d.photo)}
+  <div class="foot"><button class="btn" id="f-save">Save avatar</button><button class="btn ghost" data-x="close">Cancel</button>${d.avatar||d.photo?'<button class="btn ghost" data-x="clr">Use initial</button>':''}</div>`);
+  let pick=d.photo?null:(d.avatar||null);
+  sheet.querySelectorAll('.avopt').forEach(b=>b.onclick=()=>{pick=b.dataset.id;sheet.querySelectorAll('.avopt').forEach(x=>x.classList.toggle('sel',x===b));const fi=$('#f-photo');fi.value='';const dr=$('#f-drop');dr.classList.remove('has');dr.innerHTML=IC.cam+'<span>Or take or choose a photo</span>'});
+  wirePhoto();$('#f-photo').addEventListener('change',()=>sheet.querySelectorAll('.avopt').forEach(x=>x.classList.remove('sel')));
+  sheet.querySelector('[data-x=close]').onclick=close;
+  const clr=sheet.querySelector('[data-x=clr]');if(clr)clr.onclick=async()=>{if(!guard())return;close();await w(()=>put('players/'+pid,{avatar:null,photo:null}))};
+  $('#f-save').onclick=async()=>{if(!guard())return;const btn=$('#f-save');busy(btn,true);
+    try{const f=$('#f-photo').files[0];let data;
+      if(f)data={avatar:null,photo:await upload(f)};else if(pick)data={avatar:pick,photo:null};else data={avatar:null,photo:d.photo||null};
+      await w(()=>put('players/'+pid,data));close();toast(pl(pid).n+'\'s avatar updated');
+    }catch(err){toast(err.message||String(err));busy(btn,false,'Save avatar')}};
+}
 function issues(h){
   const out=[];
   for(const p of P){const r=round(p.id,h),has=reason=>forfeitsAt(p.id,h).some(([,f])=>f.reason===reason);
@@ -860,6 +893,7 @@ document.addEventListener('click',e=>{
   else if(a==='up')renderRoute.move(+t.dataset.i,-1);
   else if(a==='down')renderRoute.move(+t.dataset.i,1);
   else if(a==='rm'){if(guard())renderRoute.rm(+t.dataset.i)}
+  else if(a==='avatar')avatarSheet(p);
   else if(a==='drink')drinkSheet(p,h);
   else if(a==='fin'){if(!guard())return;const r=round(p,h);
     if(r.finishedAt)setRound(p,h,{finishedAt:null,startedAt:null,limitAt:null});
@@ -868,6 +902,7 @@ document.addEventListener('click',e=>{
   else if(a==='forfeit')forfeitSheet(p,h);
   else if(a==='editf')forfeitSheet(null,null,null,t.dataset.id);
 });
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tap')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='putt'){if(guard()){const sw=t.closest('.switch');setTimeout(()=>setRound(t.dataset.p,S.pub,{putted:t.checked}),280)}else t.checked=!t.checked}});
 function moveInd(){const b=document.querySelector('nav button[aria-selected=true]'),ind=$('#ind');if(b){ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}}
 function show(v){view=v;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
@@ -893,14 +928,15 @@ gform.onsubmit=async e=>{e.preventDefault();gerr.textContent='';
   try{localStorage.setItem('pg-who',who)}catch(e){}
   $('#g-pw').value='';
 };
-$('#me').onclick=()=>{open(`<div class="ph-row">${me?av(me):''}<div><h3>${esc(me?pl(me).n:'Player')}</h3><p class="sub">Signed in on this phone</p></div></div><div class="foot"><button class="btn ghost" data-x="out">Sign out</button><button class="btn" data-x="n">Close</button></div>`);
+$('#me').onclick=()=>{open(`<div class="ph-row">${me?av(me):''}<div><h3>${esc(me?pl(me).n:'Player')}</h3><p class="sub">Signed in on this phone</p></div></div><div class="field"><span class="lbl">Avatars</span><div class="row">${P.map(p=>`<button class="avpick" data-x="av" data-p="${p.id}">${av(p.id)}<span>${esc(p.n)}</span></button>`).join('')}</div></div><div class="foot"><button class="btn ghost" data-x="out">Sign out</button><button class="btn" data-x="n">Close</button></div>`);
+  sheet.querySelectorAll('[data-x=av]').forEach(b=>b.onclick=()=>avatarSheet(b.dataset.p));
   sheet.querySelector('[data-x=n]').onclick=close;sheet.querySelector('[data-x=out]').onclick=async()=>{close();await sb.auth.signOut()}};
 let started=false,t10=0;
 async function pull(){
   const{data,error}=await sb.from('kv').select('id,data');
   if(error){banner.textContent='Can\'t reach the scorecard: '+error.message;return}
   clearTimeout(t10);
-  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};
+  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};PLR={};
   for(const r of data)apply(r.id,r.data);syncRoute();
   banner.textContent='';soon();
 }
@@ -929,7 +965,7 @@ function drawLand(){
 }
 function showLand(){
   const L=$('#land');
-  $('#l-squad').innerHTML=P.map((p,i)=>`<div style="animation-delay:${.45+i*.08}s">${av(p.id).replace('class="av"',`class="av" style="animation-delay:${i*.3}s;background:${p.c}"`)}${esc(p.n)}<small>${p.id===me?'You':'Ready'}</small></div>`).join('');
+  $('#l-squad').innerHTML=P.map((p,i)=>`<div style="animation-delay:${.45+i*.08}s">${av(p.id).replace('style="background:',`style="animation-delay:${i*.3}s;background:`)}${esc(p.n)}<small>${p.id===me?'You':'Ready'}</small></div>`).join('');
   $('#l-me').textContent=me?'Signed in as '+pl(me).n:'';
   L.classList.remove('off');drawLand();
 }
