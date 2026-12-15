@@ -250,6 +250,11 @@ sup{color:var(--red);font-weight:700}
 .burst{position:fixed;pointer-events:none;z-index:70;width:8px;height:8px;border-radius:2px;animation:fly .9s var(--ease) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .hide{display:none!important}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.lrow label{margin:0;font-weight:600;font-size:15px;color:var(--mute)}
+.btn.dice{min-height:36px;padding:0 12px;font-size:14px}
+.btn.dice.rolling svg{animation:rot .4s linear infinite}
+.input.rolled{animation:pop .5s var(--spring);border-color:var(--amber)}
 .pop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6);animation:fade .2s}
 .popc{background:linear-gradient(180deg,#14523b,var(--bg));border-radius:22px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 0 2px var(--amber);animation:boing .5s var(--spring)}
 .popc p{font-size:19px;font-weight:700;margin:8px 0 0}
@@ -519,6 +524,7 @@ const IC={
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+ dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>',
  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.6M20 4v4.6h-4.6"/></svg>',
  glass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l-1.5 17a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M6.5 8h11"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
@@ -794,7 +800,7 @@ function busy(btn,on,label){btn.disabled=on;btn.innerHTML=on?'<span class="spin"
 function drinkSheet(p,h){
   const r=round(p,h)||{};
   open(`<div class="ph-row">${av(p)}<div><h3>${esc(pl(p).n)}'s drink</h3><p class="sub">Hole ${h+1} · ${esc(PUBS[h])}</p></div></div>
-  <form id="fm"><div class="field"><label for="f-drink">What's the drink?</label><input class="input" id="f-drink" autocomplete="off" value="${esc(r.drink||'')}" placeholder="Start typing: Guinness, Aperol, Jäger…" required></div>
+  <form id="fm"><div class="field"><div class="lrow"><label for="f-drink">What's the drink?</label><button type="button" class="btn ghost sm dice" id="f-rand">${IC.dice} Random choice</button></div><input class="input" id="f-drink" autocomplete="off" value="${esc(r.drink||'')}" placeholder="Start typing: Guinness, Aperol, Jäger…" required></div>
   <div class="msg" id="f-dup"></div>
   <div class="field"><span class="lbl">Type</span><div class="pills" role="radiogroup">${TYPES.map(x=>`<label><input type="radio" name="ty" value="${esc(x)}" ${x===r.type?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div></div>
   ${photoField(r.photo)}
@@ -805,6 +811,7 @@ function drinkSheet(p,h){
   const chk=()=>{const d=dup(p,inp.value,rk(p,PIDS[h]));msg.className='msg '+(d?d.level:'');msg.innerHTML=dupText(d)};chk();inp.addEventListener('input',chk);
   combo(inp,{player:()=>p,skipR:rk(p,PIDS[h]),onType:t=>{const r2=sheet.querySelector(`input[name=ty][value="${CSS.escape(t)}"]`);if(r2){r2.checked=true;softCheck(r2)}}});
   sheet.querySelectorAll('input[name=ty]').forEach(r2=>r2.addEventListener('change',()=>softCheck(r2)));
+  $('#f-rand').onclick=()=>rollDrink(inp,p,rk(p,PIDS[h]),null,false,t=>{const r2=sheet.querySelector(`input[name=ty][value="${CSS.escape(t)}"]`);if(r2)r2.checked=true});
   wirePhoto();
   sheet.querySelector('[data-x=close]').onclick=close;
   const dl=sheet.querySelector('[data-x=del]');if(dl)dl.onclick=async()=>{if(!guard())return;close();await w(()=>del('rounds/'+rk(p,PIDS[h])))};
@@ -825,13 +832,14 @@ function forfeitSheet(p,h,reason,id){
   open(`<h3>Forfeit shot</h3><p class="sub">Hole ${h+1} · ${esc(PUBS[h])}. Shots count towards no repeats too.</p>
   <form id="fm"><div class="field"><label for="f-p">Who's drinking it?</label><div class="selwrap"><select class="input" id="f-p">${opts}</select></div></div>
   <div class="field"><span class="lbl">Why?</span><div class="pills" role="radiogroup">${REASONS.map((x,i)=>`<label><input type="radio" name="rs" value="${esc(x)}" ${x===f.reason?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div></div>
-  <div class="field"><label for="f-shot">Which shot?</label><input class="input" id="f-shot" autocomplete="off" value="${esc(f.shot||'')}" placeholder="Start typing: Sambuca, tequila…"></div>
+  <div class="field"><div class="lrow"><label for="f-shot">Which shot?</label><button type="button" class="btn ghost sm dice" id="f-rand">${IC.dice} Random shot</button></div><input class="input" id="f-shot" autocomplete="off" value="${esc(f.shot||'')}" placeholder="Start typing: Sambuca, tequila…"></div>
   <div class="msg" id="f-dup"></div>
   ${photoField(f.photo)}
   <div class="foot"><button type="submit" class="btn warn" id="f-save">${id?'Save':'Log forfeit'}</button><button type="button" class="btn ghost" data-x="close">Cancel</button>${id?'<button type="button" class="btn ghost" data-x="del">Remove</button>':''}</div></form>`);
   const inp=$('#f-shot'),msg=$('#f-dup'),who=$('#f-p');
   const chk=()=>{const d=dup(who.value,inp.value,null,id);msg.className='msg '+(d?d.level:'');msg.innerHTML=dupText(d)};chk();inp.addEventListener('input',chk);who.addEventListener('change',chk);
   combo(inp,{player:()=>who.value,skipF:id,shots:true});
+  $('#f-rand').onclick=()=>rollDrink(inp,who.value,null,id,true);
   wirePhoto();
   sheet.querySelector('[data-x=close]').onclick=close;
   const dl=sheet.querySelector('[data-x=del]');if(dl)dl.onclick=async()=>{if(!guard())return;close();await w(()=>del('forfeits/'+id))};
@@ -859,6 +867,15 @@ function avatarSheet(pid){
       if(f)data={avatar:null,photo:await upload(f)};else if(pick)data={avatar:pick,photo:null};else data={avatar:null,photo:d.photo||null};
       await w(()=>put('players/'+pid,data));close();toast(pl(pid).n+'\'s avatar updated');
     }catch(err){toast(err.message||String(err));busy(btn,false,'Save avatar')}};
+}
+function rollDrink(inp,p,skipR,skipF,shots,onType){
+  const pool=CAT.filter(x=>shots?x.t==='Shot':(x.t!=='Shot'&&!/alcohol-free/i.test(x.t))).filter(x=>!dup(p,x.n,skipR,skipF));
+  if(!pool.length){toast('Nothing left on the list that '+pl(p).n+' hasn\'t had!');return}
+  const pick=pool[Math.floor(Math.random()*pool.length)],btn=$('#f-rand');
+  const fin=()=>{inp.value=pick.n;inp.dispatchEvent(new Event('input'));const l=document.getElementById(inp.id+'-list');if(l)l.classList.remove('on');if(onType)onType(pick.t);inp.classList.add('rolled');setTimeout(()=>inp.classList.remove('rolled'),600)};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){fin();return}
+  btn.disabled=true;btn.classList.add('rolling');let n=0;
+  const spin=()=>{if(n++<12){inp.value=pool[Math.floor(Math.random()*pool.length)].n;setTimeout(spin,40+n*12)}else{fin();btn.disabled=false;btn.classList.remove('rolling')}};spin();
 }
 function softCheck(r){
   if(!r.checked||!/alcohol-free/i.test(r.value))return;

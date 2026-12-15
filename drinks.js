@@ -31,8 +31,38 @@ window.DRINKS = {
     'Angry Orchard','Scrumpy','Pear cider','Snakebite','Black Velvet'
   ],
   'Wine & fizz': [
-    'Pinot Grigio','Sauvignon Blanc','Chardonnay','Rioja','Merlot','Malbec','Shiraz','Cabernet Sauvignon','Pinot Noir','Rosé','Prosecco','Champagne','Cava',
-    'Port','Sherry','Mulled wine','Spritzer','Kir Royale'
+    // White
+    'Pinot Grigio','Sauvignon Blanc','Chardonnay','Chenin Blanc','Riesling','Albariño','Picpoul de Pinet','Viognier','Gewürztraminer','Grüner Veltliner','Soave','Gavi','Vinho Verde','Chablis','Sancerre','Pouilly-Fumé','Muscadet','White Rioja','Verdejo','Torrontés','Semillon','Pinot Blanc','Fiano','Vermentino','Marlborough Sauvignon Blanc',
+    // Red
+    'Merlot','Malbec','Shiraz','Syrah','Cabernet Sauvignon','Pinot Noir','Rioja','Rioja Reserva','Tempranillo','Grenache','Garnacha','Zinfandel','Primitivo','Montepulciano','Sangiovese','Chianti','Valpolicella','Amarone','Barolo','Nero d\'Avola','Côtes du Rhône','Châteauneuf-du-Pape','Bordeaux','Beaujolais','Carménère','Pinotage','Gamay','Mencía','Douro red','Red house wine',
+    // Rosé
+    'Rosé','Provence rosé','White Zinfandel','Pinot Grigio blush','Whispering Angel','Miraval','Mateus Rosé','Rosé house wine',
+    // Popular brands
+    'Echo Falls','Blossom Hill','Hardys','Yellow Tail','Jacob\'s Creek','Barefoot','Casillero del Diablo','Oyster Bay','Kim Crawford','Villa Maria','Campo Viejo','Gallo','Brancott Estate','Wolf Blass','McGuigan','I Heart','19 Crimes','Isla Negra','Trivento',
+    // Sparkling
+    'Prosecco','Prosecco rosé','Champagne','Cava','Crémant','English sparkling wine','Asti','Lambrusco','Moët & Chandon','Veuve Clicquot','Bollinger','Laurent-Perrier','Taittinger','Lanson','Pol Roger','Dom Pérignon','Freixenet','La Marca','Mionetto','Nyetimber','Chapel Down','Ridgeview',
+    // Fortified and other
+    'Port','Ruby port','Tawny port','Sherry','Fino sherry','Harveys Bristol Cream','Madeira','Marsala','Mulled wine','Spritzer','Kir','Kir Royale','Sangria','Bucks Fizz','Mimosa','Glass of house white','Glass of house red','Bottle of wine (shared)'
+  ],
+  'Spirit': [
+    // Vodka
+    'Smirnoff Red','Smirnoff Black','Absolut','Absolut Citron','Absolut Vanilia','Grey Goose','Belvedere','Ketel One','Ciroc','Russian Standard','Stolichnaya','Finlandia','Tito\'s','Au Vodka','Crystal Head','Chase Vodka','Black Cow',
+    // Gin
+    'Gordon\'s','Gordon\'s Pink','Gordon\'s Sicilian Lemon','Tanqueray','Tanqueray No. Ten','Tanqueray Flor de Sevilla','Bombay Sapphire','Bombay Bramble','Hendrick\'s','Beefeater','Beefeater Pink','Sipsmith','Plymouth','Whitley Neill','Malfy','Roku','Monkey 47','The Botanist','Brockmans','Aviation','Edinburgh Gin','Silent Pool','Warner\'s','Bloom','Opihr','Brooklyn Gin','Mermaid Gin','Slingsby','Portobello Road','Pink gin','Sloe gin',
+    // Rum
+    'Bacardi Carta Blanca','Bacardi Spiced','Bacardi Oakheart','Captain Morgan Original Spiced','Captain Morgan Dark','Captain Morgan White','Morgan\'s Spiced','Kraken','Sailor Jerry','Havana Club 3','Havana Club 7','Malibu','Lamb\'s Navy','Wray & Nephew','Appleton Estate','Mount Gay','Diplomatico','Don Papa','Plantation','Bumbu','Goslings','Dead Man\'s Fingers','Pussers','Old J Spiced','Koko Kanu',
+    // Scotch whisky
+    'Johnnie Walker Red Label','Johnnie Walker Black Label','Johnnie Walker Double Black','Johnnie Walker Gold','Johnnie Walker Blue','Famous Grouse','Bell\'s','Grant\'s','Teacher\'s','Whyte & Mackay','Dewar\'s','Chivas Regal 12','Ballantine\'s','J&B','Monkey Shoulder','Glenfiddich 12','Glenfiddich 15','Glenlivet 12','Glenmorangie Original','Macallan 12','Macallan Double Cask','Laphroaig 10','Lagavulin 16','Talisker 10','Ardbeg 10','Highland Park 12','Balvenie DoubleWood','Oban 14','Dalmore 12','Aberlour 12','Glengoyne','Auchentoshan','Bowmore','Jura','Bruichladdich','Caol Ila','Springbank','Singleton',
+    // Irish whiskey
+    'Jameson','Jameson Black Barrel','Bushmills','Bushmills Black Bush','Tullamore D.E.W.','Powers','Teeling','Redbreast 12','Green Spot','Writers\' Tears','Roe & Co','Slane','Paddy',
+    // American and other whiskey
+    'Jack Daniel\'s','Jack Daniel\'s Honey','Jack Daniel\'s Fire','Gentleman Jack','Jim Beam','Jim Beam Honey','Maker\'s Mark','Bulleit Bourbon','Bulleit Rye','Buffalo Trace','Woodford Reserve','Wild Turkey','Four Roses','Knob Creek','Evan Williams','Southern Comfort','Fireball','Crown Royal','Canadian Club','Suntory Toki','Hibiki Harmony','Nikka From the Barrel','Yamazaki 12','Penderyn',
+    // Tequila and mezcal
+    'Jose Cuervo Especial','Jose Cuervo Silver','Patrón Silver','Patrón Reposado','Olmeca Blanco','Olmeca Gold','Don Julio Blanco','Don Julio Reposado','Casamigos','El Jimador','Sierra','1800','Herradura','Cazcabel','Espolòn','Clase Azul','Del Maguey Vida Mezcal','Mezcal',
+    // Brandy and cognac
+    'Hennessy VS','Hennessy XO','Courvoisier VS','Rémy Martin VSOP','Martell VS','Three Barrels','Metaxa','Calvados','Armagnac','Grappa','Pisco',
+    // Liqueurs and aperitifs
+    'Baileys','Baileys Salted Caramel','Kahlúa','Tia Maria','Disaronno','Amaretto','Cointreau','Grand Marnier','Triple sec','Drambuie','Glayva','Frangelico','Chambord','Midori','Archers','Malibu','Southern Comfort','Jägermeister','Sambuca','Galliano','Limoncello','Licor 43','Aperol','Campari','Pimm\'s No. 1','Martini Rosso','Martini Bianco','Martini Extra Dry','Lillet Blanc','St-Germain','Passoã','Pernod','Ricard','Absinthe','Ouzo','Raki','Advocaat','Sheridan\'s','Cherry brandy','Kirsch','Schnapps','Peach schnapps','Butterscotch schnapps','Goldschläger','Tuaca','Strega','Benedictine','Chartreuse','Fernet-Branca','Underberg','Becherovka','Unicum','Malört'
   ],
   'Spirit & mixer': [
     'Gin & tonic','Gordon\'s & tonic','Bombay Sapphire & tonic','Tanqueray & tonic','Hendrick\'s & tonic','Beefeater & tonic','Whitley Neill Rhubarb & Ginger','Gordon\'s Pink & lemonade',
