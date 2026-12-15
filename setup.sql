@@ -8,6 +8,7 @@ create table if not exists public.kv (
   updated_at timestamptz not null default now()
 );
 alter table public.kv enable row level security;
+grant select, insert, update, delete on public.kv to authenticated;
 create policy "players read"   on public.kv for select to authenticated using (true);
 create policy "players insert" on public.kv for insert to authenticated with check (true);
 create policy "players update" on public.kv for update to authenticated using (true) with check (true);
