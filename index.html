@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215170715">
+<meta name="build" content="20261215215630">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -813,7 +813,7 @@ function renderRoute(){
   </div>
   <ol class="route ${editing?'ed':''}">${PUBS.map((n,i)=>`<li class="${i===S.pub?'cur':i<S.pub?'done':''}" data-i="${i}">
     <div class="n">${i<S.pub&&!editing?IC.check.replace('<svg','<svg width="20" height="20"'):i+1}</div>
-    ${editing?`<div class="rnw"><input class="input rn" data-i="${i}" value="${esc(n)}" aria-label="Pub ${i+1} name">${i<PUBS.length-1?`<label class="wk-e">Walk to next pub <input class="input wk" type="number" inputmode="numeric" min="0" max="120" data-i="${i}" value="${esc(ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(i)]!=null?ROUTE.walks[legKey(i)]:'')}" placeholder="${walkEst(i)??'?'}"> min</label>`:''}</div>`:`<div><div class="pn">${esc(n)}</div><div class="dl">${dirs(n)}</div>${walkMins(i)!=null?`<div class="wk-l">${walkTxt(i)} to ${esc(PUBS[i+1])}</div>`:''}</div>`}
+    ${editing?`<div class="rnw"><input class="input rn" data-i="${i}" value="${esc(n)}" aria-label="Pub ${i+1} name">${i<PUBS.length-1?`<label class="wk-e">Walk to next pub <input class="input wk" type="number" inputmode="numeric" min="0" max="120" data-i="${i}" value="${esc(ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(i)]!=null?ROUTE.walks[legKey(i)]:'')}" placeholder="${walkEst(i)??'?'}"> min</label>`:''}</div>`:`<div><div class="pn">${esc(n)}</div><div class="dl">${dirs(n)}</div>${walkMins(i)!=null?`<div class="wk-l">${walkTxt(i)} to ${esc(PUBS[i+1])}</div>`:i<PUBS.length-1?`<div class="wk-l">Walk to ${esc(PUBS[i+1])}: not found on the map yet. Add it in Edit route.</div>`:''}</div>`}
     ${editing?`<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn ghost sm ic" data-a="up" data-i="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button><button class="btn ghost sm ic" data-a="down" data-i="${i}" ${i===PUBS.length-1?'disabled':''} aria-label="Move down">↓</button><button class="btn ghost sm ic" data-a="rm" data-i="${i}" ${PUBS.length<2?'disabled':''} aria-label="Remove">✕</button></div>`
       :i===S.pub?'<span class="here">We\'re here</span>':`<button class="btn ghost sm" data-a="goto" data-h="${i}">Go here</button>`}
   </li>`).join('')}</ol>
@@ -1115,15 +1115,25 @@ function walkEst(h){const a=GEO[PIDS[h]],b=GEO[PIDS[h+1]];if(!a||!b||a.q!==PUBS[
 function walkMins(h){if(h<0||h>=PUBS.length-1)return null;const o=ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(h)];return o!=null&&o!==''?+o:walkEst(h)}
 const walkTxt=h=>{const m=walkMins(h);return m==null?'':`~${m} min walk`};
 let geoBusy=false;
+/* street addresses for pubs OpenStreetMap doesn't know by name */
+const GEO_HINT={'the star':'89 Manor Road, Wallington','dukes head':'6 Manor Road, Wallington','duke\'s head':'6 Manor Road, Wallington'};
+const GEO_V=2;
+function geoQueries(name){const n=name.trim(),low=n.toLowerCase(),bare=n.replace(/^the\s+/i,''),q=[];
+  if(GEO_HINT[low])q.push(GEO_HINT[low]);if(GEO_HINT['the '+low])q.push(GEO_HINT['the '+low]);
+  q.push(n,n+', Wallington',n+', Carshalton');if(bare!==n)q.push(bare,bare+', Wallington');
+  const ap=n.replace(/(\w)s(\s|$)/,"$1's$2"),nap=n.replace(/'/g,'');if(ap!==n)q.push(ap);if(nap!==n)q.push(nap,nap+', Carshalton');
+  return [...new Set(q)]}
 async function geocode(){ /* look each pub up once on OpenStreetMap and share the result with everyone */
   if(geoBusy||!navigator.onLine)return;geoBusy=true;
-  try{for(let i=0;i<PUBS.length;i++){const id=PIDS[i],name=PUBS[i],g=GEO[id];if(g&&g.q===name)continue;
-    let hit=null;
-    try{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=-0.215,51.395,-0.115,51.335&q='+encodeURIComponent(name);
-      const res=await (await fetch(u,{headers:{'Accept':'application/json'}})).json();
-      hit=(res||[]).find(r=>/pub|bar|biergarten|restaurant|social_facility|community_centre|club/.test(r.type||''))||(res||[])[0]||null}catch(e){break}
-    putQuiet('geo/'+id,hit?{q:name,lat:+hit.lat,lon:+hit.lon}:{q:name,lat:null,lon:null});
-    await new Promise(r=>setTimeout(r,1200))}}finally{geoBusy=false;soon()}
+  try{for(let i=0;i<PUBS.length;i++){const id=PIDS[i],name=PUBS[i],g=GEO[id];if(g&&g.q===name&&(g.lat!=null||g.v>=GEO_V))continue;
+    let hit=null,fail=false;
+    for(const q of geoQueries(name)){
+      try{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=-0.225,51.40,-0.10,51.33&q='+encodeURIComponent(q);
+        const res=await (await fetch(u,{headers:{'Accept':'application/json'}})).json();
+        hit=(res||[]).find(r=>/pub|bar|biergarten|restaurant|social_facility|community_centre|club|nightclub/.test(r.type||''))||(res||[])[0]||null}catch(e){fail=true;break}
+      await new Promise(r=>setTimeout(r,1100));if(hit)break}
+    if(fail)break;
+    putQuiet('geo/'+id,hit?{q:name,lat:+hit.lat,lon:+hit.lon,v:GEO_V}:{q:name,lat:null,lon:null,v:GEO_V})}}finally{geoBusy=false;soon()}
 }
 function renderRules(){
   const N=PUBS.length,half=Math.ceil(N/2),mins=LIMIT/6e4;
