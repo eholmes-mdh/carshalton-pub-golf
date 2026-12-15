@@ -262,6 +262,11 @@ sup{color:var(--red);font-weight:700}
 .bar-ov.on{opacity:1}
 .bar-ov h2{font-size:clamp(32px,9vw,50px);color:var(--amber);text-shadow:0 4px 0 #06150f}
 .bar-stage{perspective:900px}
+.bar-stage.duo{display:flex;gap:20px;align-items:flex-end;justify-content:center}
+.bar-stage.duo .bar-card{width:min(42vw,180px);transition:width .4s var(--ease)}
+.bar-card.helper{position:relative}
+.bar-card.helper::before{content:'HELPER';position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:2;background:#06150f;color:var(--amber);font:800 11px Barlow,sans-serif;letter-spacing:.12em;padding:4px 10px;border-radius:99px;box-shadow:0 0 0 2px var(--amber)}
+.bar-ov .tt-btns{flex-wrap:wrap;justify-content:center}
 .bar-card{--pc:#ffb81c;width:220px;border-radius:20px;padding:8px;background:linear-gradient(160deg,var(--pc),#fff 55%,var(--pc));box-shadow:0 20px 50px -15px #000,0 0 0 3px #06150f;color:#06150f;transition:box-shadow .3s}
 .bar-card.flip{animation:bflip .18s ease-out}
 @keyframes bflip{from{transform:rotateY(70deg) scale(.92);opacity:.6}}
@@ -1025,13 +1030,21 @@ function barSpin(){
     return `<div class="bc-art" style="background:${p.c}">${art}</div><div class="bc-name">${esc(p.n)}</div>`};
   let i=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tickSnd=()=>{const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=900;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.05);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.06)};
-  const step=()=>{const id=P[(startIdx+i)%P.length].id;card.style.setProperty('--pc',pl(id).c);card.innerHTML=face(id);card.classList.remove('flip');void card.offsetWidth;card.classList.add('flip');tickSnd();
-    if(i>=total){land();return}
-    const t=i/total,delay=reduce?0:45+Math.pow(t,3)*650;i++;setTimeout(step,delay)};
+  const spin=(el,pool,st,tot,done)=>{let k=0;const go=()=>{const id=pool[(st+k)%pool.length];el.style.setProperty('--pc',pl(id).c);el.innerHTML=face(id);el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');tickSnd();
+    if(k>=tot){done();return}
+    const t=k/tot,delay=reduce?0:45+Math.pow(t,3)*650;k++;setTimeout(go,delay)};go()};
+  const step=()=>spin(card,P.map(x=>x.id),startIdx,total,land);
   const land=()=>{card.classList.add('win');burst(card);setTimeout(()=>burst(card),200);
     const n=pl(pick).n;ov.querySelector('#bmsg').innerHTML=`<b>${esc(n)}</b> is getting them in!`;
     w(()=>put('bar/'+newId(),{player:pick,pub:PIDS[S.pub],pubName:PUBS[S.pub],at:Date.now(),by:me||null}));
-    const bb=ov.querySelector('#bbtn');bb.innerHTML=`<button class="btn sm" data-x="ok">Cheers, ${esc(n)}!</button>`;bb.querySelector('[data-x=ok]').onclick=bye;bb.querySelector('[data-x=ok]').focus()};
+    const bb=ov.querySelector('#bbtn');bb.innerHTML=`<button class="btn ghost sm" data-x="help">Need a hand? Pick a helper</button><button class="btn sm" data-x="ok">Cheers, ${esc(n)}!</button>`;bb.querySelector('[data-x=ok]').onclick=bye;bb.querySelector('[data-x=ok]').focus();
+    bb.querySelector('[data-x=help]').onclick=()=>{bb.innerHTML='';
+      const pool=P.map(x=>x.id).filter(x=>x!==pick),hp=pool[Math.floor(Math.random()*pool.length)],st=Math.floor(Math.random()*pool.length);let tot=14;while((st+tot)%pool.length!==pool.indexOf(hp))tot++;
+      const stage=ov.querySelector('.bar-stage');stage.classList.add('duo');const hc=document.createElement('div');hc.className='bar-card helper';stage.appendChild(hc);
+      ov.querySelector('#bmsg').innerHTML=`<b>${esc(n)}</b> is getting them in. Who's helping carry?`;
+      spin(hc,pool,st,tot,()=>{hc.classList.add('win');burst(hc);const hn=pl(hp).n;
+        ov.querySelector('#bmsg').innerHTML=`<b>${esc(n)}</b> is getting them in.<br><b>${esc(hn)}</b> is helping carry.`;
+        bb.innerHTML=`<button class="btn sm" data-x="ok">Cheers, ${esc(n)} and ${esc(hn)}!</button>`;bb.querySelector('[data-x=ok]').onclick=bye;bb.querySelector('[data-x=ok]').focus()})}};
   const bye=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),350)};
   setTimeout(step,350);
 }
