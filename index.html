@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215163326">
+<meta name="build" content="20261215164109">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -270,6 +270,14 @@ sup{color:var(--red);font-weight:700}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .hide{display:none!important}
 .barbtn{background:linear-gradient(180deg,#fff,#e9efe9);color:#0a3324;flex:1 1 100%;max-width:340px;margin:6px auto 0}
+.rl-intro{color:var(--mute);margin:-6px 0 16px;max-width:640px}
+.rules{display:grid;gap:14px;max-width:680px}
+.rc{background:var(--card2);border-radius:18px;padding:16px 18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.rc-h{display:flex;align-items:center;gap:12px;margin-bottom:8px}.rc-h span{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#1b1300;font:400 17px Anton,sans-serif}.rc-h h3{margin:0;font-size:22px}
+.rc ul,.rc ol{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.45}.rc li::marker{color:var(--amber);font-weight:700}
+.rt{margin-top:4px}.rt th,.rt td{text-align:left;white-space:normal}.rt td:last-child,.rt th:last-child{text-align:center;color:var(--amber);font-weight:800;width:60px}
+.rt th:first-child,.rt td:first-child{position:static;background:none}
+.rl-n{color:var(--mute);font-size:14px;margin:10px 0 0}
 .set{display:grid;gap:14px;max-width:560px}
 .set .cardx{background:var(--card,rgba(255,255,255,.04));border-radius:18px;padding:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
 .set h3{margin:0 0 4px}.set p{margin:0 0 12px;color:var(--mute)}
@@ -489,6 +497,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
   <button role="tab" data-v="stats" aria-selected="false">Stats</button>
   <button role="tab" data-v="route" aria-selected="false">Route</button>
   <button role="tab" data-v="book" aria-selected="false">Drinks book</button>
+  <button role="tab" data-v="rules" aria-selected="false">House rules</button>
   <button role="tab" data-v="settings" aria-selected="false">Settings</button>
   <span class="ind" id="ind"></span>
 </div></nav>
@@ -499,18 +508,8 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
   <div id="v-stats" class="hide"></div>
   <div id="v-route" class="hide"></div>
   <div id="v-book" class="hide"></div>
+  <div id="v-rules" class="hide"></div>
   <div id="v-settings" class="hide"></div>
-  <details>
-    <summary>House rules</summary>
-    <ol>
-      <li>30 minutes to finish your drink in each pub. Miss it and it's a forfeit.</li>
-      <li>Your choice of drink, but never the same drink twice all day.</li>
-      <li>Every round is logged with a photo and the drink, to catch double-ups.</li>
-      <li>Order a spirit and get offered a double? You have to accept.</li>
-      <li>Putt out every drink or it's a forfeit.</li>
-    </ol>
-    <p>Forfeits are shots, and they count towards the no-repeats rule too. Fewest forfeits wins.</p>
-  </details>
 </main>
 <div class="land off" id="land">
   <div class="sky"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -865,7 +864,7 @@ function render(){
   const key=view+':'+S.pub,el=$('#v-'+view);
   const anim=key!==lastKey;lastKey=key;
   el.classList.toggle('anim',anim);
-  if(view==='now')renderNow();else if(view==='scores')renderScores();else if(view==='route')renderRoute();else if(view==='stats')renderStats();else if(view==='settings')renderSettings();else renderBook();
+  if(view==='now')renderNow();else if(view==='scores')renderScores();else if(view==='route')renderRoute();else if(view==='stats')renderStats();else if(view==='settings')renderSettings();else if(view==='rules')renderRules();else renderBook();
   if(anim)setTimeout(()=>el.classList.remove('anim'),900);
 }
 
@@ -1039,6 +1038,19 @@ const RESETS=[
   {k:'game',pre:'game/state',t:'Clock and current hole',d:'Back to hole 1, clock stopped, tour not finished'}];
 const RSEL={rounds:true,forfeits:true,bar:true,game:true};
 function resetCounts(){const c={rounds:Object.keys(R).length,forfeits:Object.keys(F).length,bar:Object.keys(BAR).length,game:S.startedAt||S.done||(S.cur&&S.cur!==PIDS[0])?1:0};return c}
+function renderRules(){
+  const N=PUBS.length,half=Math.ceil(N/2),mins=LIMIT/6e4;
+  const sec=(n,t,body)=>`<section class="rc"><div class="rc-h"><span>${n}</span><h3>${t}</h3></div>${body}</section>`;
+  $('#v-rules').innerHTML=`<h2 class="title">House rules</h2><p class="rl-intro">Pub golf plays like real golf: every pub is a hole, and the aim is to go round in as few shots as possible. Here a "shot" is a forfeit shot, so a perfect round is no forfeits at all.</p>
+  <div class="rules">
+  ${sec(1,'The course',`<ul><li><b>${N} holes</b>, one pub each, played in the order on the Route tab, starting at ${esc(PUBS[0]||'the first pub')}.</li><li>One drink per player per hole, your choice.</li><li><b>${mins} minutes</b> per hole. The clock starts when someone taps Start, and turns red and flashes for the last 5 minutes.</li><li>The clock can be paused (toilet breaks, queues at the bar) and stopped if you need to reset a hole.</li></ul>`)}
+  ${sec(2,'The rules',`<ol><li><b>Beat the clock.</b> Finish your drink within ${mins} minutes or it's a forfeit.</li><li><b>No repeats.</b> Never the same drink twice all day. Forfeit shots count too, so you can't have the same shot twice either.</li><li><b>Prove it.</b> Every round is logged with the drink and a photo.</li><li><b>Take the double.</b> Order a spirit and get offered a double? You have to accept.</li><li><b>Putt out.</b> Every drink has to be putted out, or it's a forfeit.</li></ol>`)}
+  ${sec(3,'Scoring',`<ul><li><b>1 forfeit shot = 1 stroke.</b> Your score for a hole is the number of forfeit shots you took there.</li><li><b>Par is 0</b> on every hole. A clean hole (finished in time, putted out, no rule broken) scores 0.</li><li>Forfeits stack. Finish late <i>and</i> miss the putt and that hole costs you 2.</li><li><b>Out</b> is your total for holes 1 to ${half}, <b>In</b> is holes ${half+1} to ${N}, and <b>Total</b> is the whole round. With an odd number of pubs the front half gets the extra hole.</li><li><b>Lowest total wins.</b> If two players are level, whoever finished more drinks goes higher. Still level? You share the spot, and settle it at the bar.</li></ul>`)}
+  ${sec(4,'What costs a shot',`<table class="rt"><tr><th>Reason</th><th>Shots</th></tr><tr><td>Missed the time limit (or didn't finish the drink)</td><td>1</td></tr><tr><td>Didn't putt out</td><td>1</td></tr><tr><td>Turned down a double</td><td>1</td></tr><tr><td>Double-up drink (had it before)</td><td>1</td></tr><tr><td>Anything else the group agrees on</td><td>1</td></tr></table><p class="rl-n">Each forfeit is one shot, logged with which shot it was and a photo. The shot has to be one you haven't had today.</p>`)}
+  ${sec(5,'How the app keeps score',`<ul><li>Log your drink at each hole, then tap <b>Finished</b> and tick whether you putted out. The time is recorded automatically.</li><li>When you tap <b>Next pub</b>, the app checks everyone: no drink logged, not finished, over time or not putted out. It lists anyone who owes a forfeit so you can log it there and then.</li><li>Pick a drink or shot you've already had and the whistle blows (Rule 2). The app warns about close matches too, like "Peroni" and "Peroni Nastro Azzurro".</li><li>Scores update live on everyone's phone. The Leaderboard tab shows the full scorecard.</li></ul>`)}
+  ${sec(6,'Bragging rights (not scored)',`<ul><li><b>Hole in one:</b> finish a drink within 2 minutes of the clock starting.</li><li><b>Fastest pint, average pace, putt-out rate, doubles taken</b>: all on each player's card.</li><li><b>Rounds bought:</b> the "Who's going to the bar?" button picks someone at random to get them in, and keeps a tally. The optional helper isn't counted.</li></ul>`)}
+  </div>`;
+}
 function renderSettings(){
   const c=resetCounts();
   $('#v-settings').innerHTML=`<h2 class="title">Settings</h2><div class="set"><div class="cardx"><h3>Reset stats</h3><p>Wipes the scorecard for everyone, handy while testing. The route, date, players and avatars are kept.</p>
@@ -1185,7 +1197,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='putt'){if(guard()){const sw=t.closest('.switch');setTimeout(()=>setRound(t.dataset.p,S.pub,{putted:t.checked}),280)}else t.checked=!t.checked}});
 function moveInd(){const b=document.querySelector('nav button[aria-selected=true]'),ind=$('#ind');if(b){ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}}
 function show(v){view=v;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
-  for(const x of['now','scores','stats','route','book','settings'])$('#v-'+x).classList.toggle('hide',x!==v);moveInd();render();scrollTo({top:0,behavior:'smooth'})}
+  for(const x of['now','scores','stats','route','book','rules','settings'])$('#v-'+x).classList.toggle('hide',x!==v);moveInd();render();scrollTo({top:0,behavior:'smooth'})}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>show(b.dataset.v);
 addEventListener('resize',moveInd);document.fonts&&document.fonts.ready.then(moveInd);moveInd();
 
