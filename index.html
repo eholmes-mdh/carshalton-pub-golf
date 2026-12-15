@@ -250,6 +250,13 @@ sup{color:var(--red);font-weight:700}
 .burst{position:fixed;pointer-events:none;z-index:70;width:8px;height:8px;border-radius:2px;animation:fly .9s var(--ease) forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
 .hide{display:none!important}
+.pop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6);animation:fade .2s}
+.popc{background:linear-gradient(180deg,#14523b,var(--bg));border-radius:22px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 0 2px var(--amber);animation:boing .5s var(--spring)}
+.popc p{font-size:19px;font-weight:700;margin:8px 0 0}
+.popc .foot{flex-direction:column}.popc .foot .btn{width:100%}
+.popi{width:58px;height:58px;border-radius:50%;margin:0 auto 10px;background:var(--amber);color:#1b1300;display:grid;place-items:center;font:400 34px Anton,sans-serif;animation:wob 1s ease-in-out infinite}
+@keyframes boing{0%{transform:scale(.5) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes wob{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 .av{overflow:hidden}
 .av svg,.av img{width:100%;height:100%;object-fit:cover;display:block}
 .av.tap{cursor:pointer;transition:transform .2s var(--spring)}
@@ -796,7 +803,8 @@ function drinkSheet(p,h){
   <div class="foot"><button type="submit" class="btn" id="f-save">Save drink</button><button type="button" class="btn ghost" data-x="close">Cancel</button>${r.drink?'<button type="button" class="btn ghost" data-x="del">Remove</button>':''}</div></form>`);
   const inp=$('#f-drink'),msg=$('#f-dup');
   const chk=()=>{const d=dup(p,inp.value,rk(p,PIDS[h]));msg.className='msg '+(d?d.level:'');msg.innerHTML=dupText(d)};chk();inp.addEventListener('input',chk);
-  combo(inp,{player:()=>p,skipR:rk(p,PIDS[h]),onType:t=>{const r2=sheet.querySelector(`input[name=ty][value="${CSS.escape(t)}"]`);if(r2)r2.checked=true}});
+  combo(inp,{player:()=>p,skipR:rk(p,PIDS[h]),onType:t=>{const r2=sheet.querySelector(`input[name=ty][value="${CSS.escape(t)}"]`);if(r2){r2.checked=true;softCheck(r2)}}});
+  sheet.querySelectorAll('input[name=ty]').forEach(r2=>r2.addEventListener('change',()=>softCheck(r2)));
   wirePhoto();
   sheet.querySelector('[data-x=close]').onclick=close;
   const dl=sheet.querySelector('[data-x=del]');if(dl)dl.onclick=async()=>{if(!guard())return;close();await w(()=>del('rounds/'+rk(p,PIDS[h])))};
@@ -851,6 +859,15 @@ function avatarSheet(pid){
       if(f)data={avatar:null,photo:await upload(f)};else if(pick)data={avatar:pick,photo:null};else data={avatar:null,photo:d.photo||null};
       await w(()=>put('players/'+pid,data));close();toast(pl(pid).n+'\'s avatar updated');
     }catch(err){toast(err.message||String(err));busy(btn,false,'Save avatar')}};
+}
+function softCheck(r){
+  if(!r.checked||!/alcohol-free/i.test(r.value))return;
+  const old=sheet.querySelector('.pop');if(old)old.remove();
+  const d=document.createElement('div');d.className='pop';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+  d.innerHTML=`<div class="popc"><div class="popi">!</div><h3>Hold on a minute</h3><p>Does your Husband know you are selecting this option?</p><div class="foot"><button class="btn" data-y>Yes, he knows</button><button class="btn ghost" data-n>No, change my drink</button></div></div>`;
+  sheet.appendChild(d);d.querySelector('[data-y]').focus();
+  d.querySelector('[data-y]').onclick=()=>d.remove();
+  d.querySelector('[data-n]').onclick=()=>{r.checked=false;const i=$('#f-drink');if(i){i.value='';i.dispatchEvent(new Event('input'));i.focus()}d.remove()};
 }
 function issues(h){
   const out=[];
