@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261216083636">
+<meta name="build" content="20261216152527">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -879,8 +879,13 @@ async function checkBuild(){if(newBuild||!BUILD||location.protocol==='file:')ret
   if(m&&m[1]!==BUILD){newBuild=true;const d=document.createElement('button');d.className='upd';d.textContent='New version ready. Tap to update';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 setInterval(checkBuild,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkBuild()});setTimeout(checkBuild,3000);
+/* never redraw a page while someone is typing in it (live updates would close the keyboard); catch up once they leave the box */
+let heldRender=false;
+document.addEventListener('focusout',()=>{if(heldRender)setTimeout(()=>{const ae=document.activeElement;if(heldRender&&!(ae&&ae.closest&&ae.closest('#v-'+view)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))){heldRender=false;render()}},150)});
 function render(){
   drawMe();
+  const el0=$('#v-'+view),ae=document.activeElement;
+  if(el0&&ae&&el0.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)&&ae.type!=='checkbox'){heldRender=true;return}
   const key=view+':'+S.pub,el=$('#v-'+view);
   const anim=key!==lastKey;lastKey=key;
   el.classList.toggle('anim',anim);
