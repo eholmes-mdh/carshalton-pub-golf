@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261215215630">
+<meta name="build" content="20261216083636">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -301,6 +301,7 @@ body.has-undo .upd{bottom:calc(84px + env(safe-area-inset-bottom))}
 .btn.danger{background:linear-gradient(180deg,#ff6b6b,#d93a3a);color:#fff;box-shadow:0 6px 16px -8px rgba(217,58,58,.8)}
 .bar-ov{position:fixed;inset:0;z-index:86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;background:radial-gradient(circle at 50% 45%,rgba(60,45,5,.96),rgba(4,16,11,.97) 65%);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .3s;text-align:center}
 .bar-ov.on .tt-btns{transform:none;opacity:1}
+.bar-ov .tt-btns{margin-bottom:0}
 .bar-ov.on{opacity:1}
 .bar-ov h2{font-size:clamp(32px,9vw,50px);color:var(--amber);text-shadow:0 4px 0 #06150f}
 .bar-stage{perspective:900px}
@@ -498,6 +499,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 @keyframes shim{to{background-position:-200% 0}}
 @media(max-width:620px){.hole{grid-template-columns:1fr;justify-items:start}.hole .actions{justify-content:center;justify-self:stretch}.ring{width:150px;height:150px;justify-self:center}.ring .t b{font-size:38px}.lr{grid-template-columns:30px 40px minmax(0,1fr) auto;gap:10px;padding:12px}.lr .av{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bar-ov,.tt-ov{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -1253,6 +1255,12 @@ async function recapShow(){
   const sh=bb.querySelector('[data-x=sh]');if(sh)sh.onclick=async()=>{try{await navigator.share({files:[file],title:'Carshalton Pub Golf'})}catch(e){}};
   bb.querySelector('[data-x=cl]').onclick=bye;
 }
+/* haptics: Android uses vibrate(); iPhone Safari has no vibrate, but toggling a hidden iOS switch control gives a light tap (iOS 18+) */
+let hapEl=null;
+function buzz(n=1){try{if(navigator.vibrate){navigator.vibrate(n>1?[30,60,30,60,60]:12);return}
+  if(!hapEl){hapEl=document.createElement('label');hapEl.setAttribute('aria-hidden','true');hapEl.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;hapEl.appendChild(i);document.body.appendChild(hapEl)}
+  for(let k=0;k<n;k++)setTimeout(()=>hapEl.click(),k*110)}catch(e){}}
 function barSpin(){
   if(!guard())return;
   const pick=P[Math.floor(Math.random()*P.length)].id,steps=24+Math.floor(Math.random()*4)*0;
@@ -1266,11 +1274,11 @@ function barSpin(){
     return `<div class="bc-art" style="background:${p.c}">${art}</div><div class="bc-name">${esc(p.n)}</div>`};
   let i=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tickSnd=()=>{const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=900;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.05);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.06)};
-  const spin=(el,pool,st,tot,done)=>{let k=0;const go=()=>{const id=pool[(st+k)%pool.length];el.style.setProperty('--pc',pl(id).c);el.innerHTML=face(id);el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');tickSnd();
+  const spin=(el,pool,st,tot,done)=>{let k=0;const go=()=>{const id=pool[(st+k)%pool.length];el.style.setProperty('--pc',pl(id).c);el.innerHTML=face(id);el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');tickSnd();buzz();
     if(k>=tot){done();return}
     const t=k/tot,delay=reduce?0:45+Math.pow(t,3)*650;k++;setTimeout(go,delay)};go()};
   const step=()=>spin(card,P.map(x=>x.id),startIdx,total,land);
-  const land=()=>{card.classList.add('win');burst(card);setTimeout(()=>burst(card),200);
+  const land=()=>{card.classList.add('win');buzz(3);burst(card);setTimeout(()=>burst(card),200);
     const n=pl(pick).n;ov.querySelector('#bmsg').innerHTML=`<b>${esc(n)}</b> is getting them in!`;
     w(()=>put('bar/'+newId(),{player:pick,pub:PIDS[S.pub],pubName:PUBS[S.pub],at:Date.now(),by:me||null}));
     const bb=ov.querySelector('#bbtn');bb.innerHTML=`<button class="btn ghost sm" data-x="help">Need a hand? Pick a helper</button><button class="btn sm" data-x="ok">Cheers, ${esc(n)}!</button>`;bb.querySelector('[data-x=ok]').onclick=bye;bb.querySelector('[data-x=ok]').focus();
@@ -1278,7 +1286,7 @@ function barSpin(){
       const pool=P.map(x=>x.id).filter(x=>x!==pick),hp=pool[Math.floor(Math.random()*pool.length)],st=Math.floor(Math.random()*pool.length);let tot=14;while((st+tot)%pool.length!==pool.indexOf(hp))tot++;
       const stage=ov.querySelector('.bar-stage');stage.classList.add('duo');const hc=document.createElement('div');hc.className='bar-card helper';stage.appendChild(hc);
       ov.querySelector('#bmsg').innerHTML=`<b>${esc(n)}</b> is getting them in. Who's helping carry?`;
-      spin(hc,pool,st,tot,()=>{hc.classList.add('win');burst(hc);const hn=pl(hp).n;
+      spin(hc,pool,st,tot,()=>{hc.classList.add('win');buzz(3);burst(hc);const hn=pl(hp).n;
         ov.querySelector('#bmsg').innerHTML=`<b>${esc(n)}</b> is getting them in.<br><b>${esc(hn)}</b> is helping carry.`;
         bb.innerHTML=`<button class="btn sm" data-x="ok">Cheers, ${esc(n)} and ${esc(hn)}!</button>`;bb.querySelector('[data-x=ok]').onclick=bye;bb.querySelector('[data-x=ok]').focus()})}};
   const bye=()=>{ov.classList.remove('on');setTimeout(()=>ov.remove(),350)};
