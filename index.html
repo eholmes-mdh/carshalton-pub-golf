@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261217163709">
+<meta name="build" content="20261217163957">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <script>(function(){var m;try{m=localStorage.getItem("pg-theme")}catch(e){}m=m||"auto";var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})()</script>
@@ -540,6 +540,28 @@ html[data-theme=dark] .undo button,html[data-theme=dark] .upd{background:var(--f
 html[data-theme=dark] .switch input:checked+i{background:var(--fair)}
 .uberbtn{background:#000;color:#fff;box-shadow:inset 0 0 0 1.5px #333;white-space:normal;height:auto;padding-top:8px;padding-bottom:8px}.ubt{text-align:left;line-height:1.2}.ubt small{display:block;font-weight:500;opacity:.7;font-size:13px}
 .ubermark{background:#fff;color:#000;font:700 13px/1 system-ui,-apple-system,Helvetica,Arial,sans-serif;letter-spacing:-.02em;padding:5px 7px;border-radius:6px;flex:none}
+
+/* dark mode: green instead of amber */
+html[data-theme=dark]{--amber:#3fae68;--amber2:#6fd391}
+html[data-theme=dark] .flag[fill="#ffb81c"],html[data-theme=dark] .logo [fill="#ffb81c"]{fill:#3fae68}
+html[data-theme=dark] .logo [stroke="#ffb81c"]{stroke:#3fae68}
+html[data-theme=dark] .route li.cur{background:linear-gradient(135deg,var(--amber2),var(--amber));color:#04170d}
+html[data-theme=dark] .route li.cur a,html[data-theme=dark] .route li.cur .wk-l,html[data-theme=dark] .route li.cur .pm-l{color:#04170d}
+html[data-theme=dark] .btn.enter{animation:up .7s var(--ease) both .6s,throbG 2s ease-in-out infinite 1.3s}
+@keyframes throbG{50%{box-shadow:0 0 0 10px rgba(63,174,104,.15),0 10px 30px -8px rgba(63,174,104,.8)}}
+html[data-theme=dark] .btn{box-shadow:0 6px 16px -8px rgba(63,174,104,.7),inset 0 1px 0 rgba(255,255,255,.5)}
+html[data-theme=dark] .input:focus{box-shadow:0 0 0 4px rgba(63,174,104,.18)}
+html[data-theme=dark] .banner{background:rgba(63,174,104,.12);border:1px solid rgba(63,174,104,.5)}
+html[data-theme=dark] .cur{background:rgba(63,174,104,.1)}
+html[data-theme=dark] .sc th.sum,html[data-theme=dark] .sc td.sum{background:rgba(63,174,104,.12);border-left:1px solid rgba(63,174,104,.25);border-right:1px solid rgba(63,174,104,.25)}
+html[data-theme=dark] .route li.cur{box-shadow:0 10px 24px -12px rgba(63,174,104,.8)}
+html[data-theme=dark] .msg.am{background:rgba(63,174,104,.12)}
+html[data-theme=dark] .sync{box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(63,174,104,.4)}
+html[data-theme=dark] .bar-card{--pc:#3fae68}
+html[data-theme=dark] .bar-card.win{box-shadow:0 0 0 3px #06150f,0 0 0 10px var(--amber),0 0 60px 10px rgba(63,174,104,.6)}
+html[data-theme=dark] .turn{background:linear-gradient(135deg,#2e8b57,#3fae68)}
+html[data-theme=dark] .opt:hover,html[data-theme=dark] .opt.act{background:rgba(63,174,104,.14)}
+html[data-theme=dark] .lim{border-top:2px dashed rgba(63,174,104,.7)}
 </style>
 </head>
 <body>
