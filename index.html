@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261217152904">
+<meta name="build" content="20261217153616">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -286,6 +286,8 @@ body.has-undo .upd{bottom:calc(84px + env(safe-area-inset-bottom))}
 .rnw{display:grid;gap:6px;flex:1}
 .wk-e{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-wrap:wrap;color:var(--mute);font-size:13.5px;font-weight:600}
 .wk-e .input.wk{width:70px;min-height:36px;padding:4px 10px;font-size:15px}
+.wk-e .selwrap.sm{display:inline-block}.wk-e .selwrap.sm::after{right:12px;width:7px;height:7px}.wk-e .input.pm{min-height:36px;padding:4px 30px 4px 10px;font-size:15px;width:auto}
+.route li.cur .pm-l{color:#1b1300;font-weight:700;opacity:.85}
 .recapbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}.recapbar span{color:var(--mute);font-size:14px}
 .rc-ov{gap:14px}.rc-img{flex:none;display:flex;align-items:center;gap:10px;color:var(--mute);margin-top:auto}.rc-img img{display:block;max-height:calc(100dvh - 170px);max-width:92vw;border-radius:18px;box-shadow:0 20px 50px -10px #000}
 .rc-strip{flex:none;margin-top:auto;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;max-width:100%;padding:0 4px 6px}
@@ -590,7 +592,11 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 const P=[{id:'marc',n:'Marc',c:'#ffb81c',nick:'Brother Marc'},{id:'conor',n:'Conor',c:'#6ee7a0',nick:'Condog'},{id:'steve',n:'Steve',c:'#7cc6ff',nick:'Caveman'},{id:'garry',n:'Garry',c:'#ff9ecb',nick:'G-Woof'}];
 const DEFAULT_PUBS=['Whispering Moon','The Star','Dukes Head','Rose & Crown','Railway Tavern',"Working Men's Club",'The Palmerston','The Sun','The Hope','The Racehorse','Windsor Castle','The Greyhound','The Woodman','Corks and Kegs','Coach & Horses'];
 const DEFAULT_ROUTE={pubs:DEFAULT_PUBS.map((n,i)=>({id:'p'+(i+1),name:n})),date:'2026-12-18',time:'11:45',mins:30};
-let ROUTE=DEFAULT_ROUTE,PUBS=[],PIDS=[],LIMIT=30*60e3,TEE=0;
+let ROUTE=DEFAULT_ROUTE,PUBS=[],PIDS=[],LIMIT=30*60e3,DEF_LIMIT=30*60e3,TEE=0;
+const routePubs=()=>ROUTE&&Array.isArray(ROUTE.pubs)&&ROUTE.pubs.length?ROUTE.pubs:DEFAULT_ROUTE.pubs;
+const pubMins=h=>{const x=routePubs()[h];return x&&+x.mins>0?+x.mins:null};
+const limitOf=h=>(pubMins(h)||DEF_LIMIT/6e4)*60e3;
+const mixedLimits=()=>routePubs().some((x,i)=>pubMins(i)&&limitOf(i)!==DEF_LIMIT);
 const DR=window.DRINKS||{};
 const TYPES=Object.keys(DR).length?Object.keys(DR):['Lager','IPA / pale ale','Ale / bitter','Stout / porter','Cider','Wine & fizz','Spirit & mixer','Cocktail','Shot','Alcohol-free / other'];
 const fold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -629,12 +635,12 @@ function combo(inp,o){
 function syncRoute(){
   const r=ROUTE&&Array.isArray(ROUTE.pubs)&&ROUTE.pubs.length?ROUTE:DEFAULT_ROUTE;
   PUBS=r.pubs.map(x=>String(x.name||'Pub'));PIDS=r.pubs.map(x=>String(x.id));
-  LIMIT=(+(ROUTE&&ROUTE.mins)||30)*60e3;
+  DEF_LIMIT=(+(ROUTE&&ROUTE.mins)||30)*60e3;
   const d=(ROUTE&&ROUTE.date)||DEFAULT_ROUTE.date,t=(ROUTE&&ROUTE.time)||DEFAULT_ROUTE.time;
   const[y,m,dd]=d.split('-').map(Number),[hh,mi]=t.split(':').map(Number);TEE=new Date(y,m-1,dd,hh||0,mi||0).getTime();
-  S.pub=Math.max(0,PIDS.indexOf(S.cur));
+  S.pub=Math.max(0,PIDS.indexOf(S.cur));LIMIT=limitOf(S.pub);
   const hd=document.querySelector('header p');
-  if(hd)hd.textContent=`${new Date(TEE).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · tee off ${t} · ${PUBS.length} holes, ${LIMIT/6e4} minutes each`;
+  if(hd)hd.textContent=`${new Date(TEE).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · tee off ${t} · ${PUBS.length} holes, ${mixedLimits()?`${DEF_LIMIT/6e4} minutes each by default`:`${DEF_LIMIT/6e4} minutes each`}`;
 }
 const WARN=5*60e3;
 const REASONS=['Missed the time limit','Didn\'t putt out','Turned down a double','Double-up drink','Other'];
@@ -710,7 +716,7 @@ function dupText(d){
 
 /* ---------- derived ---------- */
 const round=(p,h)=>R[rk(p,PIDS[h])]||null;
-const dur=r=>!r||!r.finishedAt?null:r.startedAt?r.finishedAt-r.startedAt:r.limitAt?r.finishedAt-(r.limitAt-LIMIT):null;
+const dur=r=>!r||!r.finishedAt?null:r.startedAt?r.finishedAt-r.startedAt:r.limitAt?r.finishedAt-(r.limitAt-limitOf(Math.max(0,PIDS.indexOf(r.pub)))):null;
 const late=r=>!!(r&&r.finishedAt&&r.limitAt&&r.finishedAt>r.limitAt);
 const forfeitsAt=(p,h)=>Object.entries(F).filter(([,f])=>f.player===p&&f.pub===PIDS[h]);
 function stats(p){
@@ -819,15 +825,15 @@ function renderRoute(){
   const R0=Object.assign({},DEFAULT_ROUTE,ROUTE);
   const has=pid=>Object.values(R).some(r=>r.pub===pid)||Object.values(F).some(f=>f.pub===pid);
   $('#v-route').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 class="title" style="margin:0">The route</h2><button class="btn ${editing?'':'ghost'} sm" data-a="edit">${editing?IC.check+' Done':'Edit route'}</button></div>
-  ${editing?'':`<div class="card tour ro"><div><span class="lbl">Date</span><b>${esc(new Date(TEE).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b></div><div><span class="lbl">Tee off</span><b>${esc(R0.time)}</b></div><div><span class="lbl">Time per pub</span><b>${esc(R0.mins)} minutes</b></div></div>`}
+  ${editing?'':`<div class="card tour ro"><div><span class="lbl">Date</span><b>${esc(new Date(TEE).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}</b></div><div><span class="lbl">Tee off</span><b>${esc(R0.time)}</b></div><div><span class="lbl">Default time per pub</span><b>${esc(R0.mins)} minutes</b></div></div>`}
   <div class="card tour ${editing?'':'hide'}">
     <div class="field"><label for="r-date">Date</label><input class="input" type="date" id="r-date" value="${esc(R0.date)}"></div>
     <div class="field"><label for="r-time">Tee off</label><input class="input" type="time" id="r-time" value="${esc(R0.time)}"></div>
-    <div class="field"><label for="r-mins">Time per pub</label><div class="selwrap"><select class="input" id="r-mins">${[10,15,20,25,30,35,40,45,60].map(m=>`<option value="${m}" ${m===+R0.mins?'selected':''}>${m} minutes</option>`).join('')}</select></div></div>
+    <div class="field"><label for="r-mins">Default time per pub</label><div class="selwrap"><select class="input" id="r-mins">${[10,15,20,25,30,35,40,45,60].map(m=>`<option value="${m}" ${m===+R0.mins?'selected':''}>${m} minutes</option>`).join('')}</select></div></div>
   </div>
   <ol class="route ${editing?'ed':''}">${PUBS.map((n,i)=>`<li class="${i===S.pub?'cur':i<S.pub?'done':''}" data-i="${i}">
     <div class="n">${i<S.pub&&!editing?IC.check.replace('<svg','<svg width="20" height="20"'):i+1}</div>
-    ${editing?`<div class="rnw"><input class="input rn" data-i="${i}" value="${esc(n)}" aria-label="Pub ${i+1} name">${i<PUBS.length-1?`<label class="wk-e">Walk to next pub <input class="input wk" type="number" inputmode="numeric" min="0" max="120" data-i="${i}" value="${esc(ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(i)]!=null?ROUTE.walks[legKey(i)]:'')}" placeholder="${walkEst(i)??'?'}"> min</label>`:''}</div>`:`<div><div class="pn">${esc(n)}</div><div class="dl">${dirs(n)}</div>${walkMins(i)!=null?`<div class="wk-l">${walkTxt(i)} to ${esc(PUBS[i+1])}</div>`:i<PUBS.length-1?`<div class="wk-l">Walk to ${esc(PUBS[i+1])}: not found on the map yet. Add it in Edit route.</div>`:''}</div>`}
+    ${editing?`<div class="rnw"><input class="input rn" data-i="${i}" value="${esc(n)}" aria-label="Pub ${i+1} name"><label class="wk-e">Time here <span class="selwrap sm"><select class="input pm" data-i="${i}" aria-label="Time at ${esc(n)}"><option value="">Default (${DEF_LIMIT/6e4} min)</option>${[10,15,20,25,30,35,40,45,50,60,75,90].map(m=>`<option value="${m}" ${pubMins(i)===m?'selected':''}>${m} min</option>`).join('')}${pubMins(i)&&![10,15,20,25,30,35,40,45,50,60,75,90].includes(pubMins(i))?`<option value="${pubMins(i)}" selected>${pubMins(i)} min</option>`:''}</select></span></label>${i<PUBS.length-1?`<label class="wk-e">Walk to next pub <input class="input wk" type="number" inputmode="numeric" min="0" max="120" data-i="${i}" value="${esc(ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(i)]!=null?ROUTE.walks[legKey(i)]:'')}" placeholder="${walkEst(i)??'?'}"> min</label>`:''}</div>`:`<div><div class="pn">${esc(n)}</div><div class="dl">${dirs(n)}</div>${pubMins(i)&&limitOf(i)!==DEF_LIMIT?`<div class="wk-l pm-l">${limitOf(i)/6e4} minutes at this pub</div>`:''}${walkMins(i)!=null?`<div class="wk-l">${walkTxt(i)} to ${esc(PUBS[i+1])}</div>`:i<PUBS.length-1?`<div class="wk-l">Walk to ${esc(PUBS[i+1])}: not found on the map yet. Add it in Edit route.</div>`:''}</div>`}
     ${editing?`<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn ghost sm ic" data-a="up" data-i="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button><button class="btn ghost sm ic" data-a="down" data-i="${i}" ${i===PUBS.length-1?'disabled':''} aria-label="Move down">↓</button><button class="btn ghost sm ic" data-a="rm" data-i="${i}" ${PUBS.length<2?'disabled':''} aria-label="Remove">✕</button></div>`
       :i===S.pub?'<span class="here">We\'re here</span>':`<button class="btn ghost sm" data-a="goto" data-h="${i}">Go here</button>`}
   </li>`).join('')}</ol>
@@ -840,6 +846,7 @@ function renderRoute(){
   $('#r-time').onchange=e=>{if(guard()&&e.target.value)saveRoute({time:e.target.value})};
   $('#r-mins').onchange=e=>{if(guard())saveRoute({mins:+e.target.value})};
   document.querySelectorAll('.rn').forEach(inp=>inp.onchange=()=>{if(!guard())return;const v=inp.value.trim();if(!v)return;const ps=curPubs();ps[+inp.dataset.i].name=v;saveRoute({pubs:ps})});
+  document.querySelectorAll('.pm').forEach(sel=>sel.onchange=()=>{if(!guard())return;const ps=curPubs(),i=+sel.dataset.i,v=sel.value;if(v)ps[i].mins=+v;else delete ps[i].mins;saveRoute({pubs:ps})});
   document.querySelectorAll('.wk').forEach(inp=>inp.onchange=()=>{if(!guard())return;const i=+inp.dataset.i,w=Object.assign({},ROUTE&&ROUTE.walks||{}),v=inp.value.trim();if(v==='')delete w[legKey(i)];else w[legKey(i)]=Math.max(0,Math.min(120,Math.round(+v)));saveRoute({walks:w})});
   const add=$('#addpub');if(add)add.onsubmit=e=>{e.preventDefault();if(!guard())return;const v=$('#np').value.trim();if(!v)return;
     const ps=curPubs();ps.splice(+$('#npos').value,0,{id:'p'+Date.now().toString(36),name:v});saveRoute({pubs:ps});toast(v+' added to the route')};
@@ -865,8 +872,8 @@ function renderStats(){
   const fxP=P.map(p=>({label:p.n,v:fxAll.filter(f=>f.player===p.id).length}));
   const types=TYPES.map(t=>({label:t,v:all.concat(Object.values(R).filter(r=>!r.finishedAt)).filter(r=>r.type===t).length})).filter(x=>x.v);
   const perHole=PIDS.map((pid,i)=>({i,name:PUBS[i],v:avg(times.filter(x=>x.r.pub===pid).map(x=>x.d))}));
-  const mxh=Math.max(LIMIT*1.15,...perHole.map(h=>h.v||0));
-  const cols=`<div class="cols" style="--lim:${LIMIT/mxh*100}%"><div class="lim"><span>${LIMIT/6e4} min limit</span></div>${perHole.map(h=>`<div class="col" title="${h.i+1}. ${esc(h.name)}: ${h.v==null?'no drinks yet':mm(h.v)}"><i class="${h.v>LIMIT?'over':''}" style="height:${h.v?h.v/mxh*100:0}%"></i><span>${h.i+1}</span></div>`).join('')}</div>`;
+  const mxh=Math.max(DEF_LIMIT*1.15,...perHole.map(h=>limitOf(h.i)),...perHole.map(h=>h.v||0));
+  const cols=`<div class="cols" style="--lim:${DEF_LIMIT/mxh*100}%"><div class="lim"><span>${DEF_LIMIT/6e4} min ${mixedLimits()?'default':'limit'}</span></div>${perHole.map(h=>`<div class="col" title="${h.i+1}. ${esc(h.name)}: ${h.v==null?'no drinks yet':mm(h.v)}"><i class="${h.v>limitOf(h.i)?'over':''}" style="height:${h.v?h.v/mxh*100:0}%"></i><span>${h.i+1}</span></div>`).join('')}</div>`;
   $('#v-stats').innerHTML=`<h2 class="title">Stats</h2>
    <div class="tiles">${tiles}</div>
    <div class="charts">
@@ -1155,11 +1162,11 @@ async function geocode(){ /* look each pub up once on OpenStreetMap and share th
     putQuiet('geo/'+id,hit?{q:name,lat:+hit.lat,lon:+hit.lon,v:GEO_V}:{q:name,lat:null,lon:null,v:GEO_V})}}finally{geoBusy=false;soon()}
 }
 function renderRules(){
-  const N=PUBS.length,half=Math.ceil(N/2),mins=LIMIT/6e4;
+  const N=PUBS.length,half=Math.ceil(N/2),mins=DEF_LIMIT/6e4,odd=PUBS.map((n,i)=>pubMins(i)&&limitOf(i)!==DEF_LIMIT?`${esc(n)} (${limitOf(i)/6e4} min)`:null).filter(Boolean);
   const sec=(n,t,body)=>`<section class="rc"><div class="rc-h"><span>${n}</span><h3>${t}</h3></div>${body}</section>`;
   $('#v-rules').innerHTML=`<h2 class="title">Club Rules</h2><p class="rl-intro">Pub golf plays like real golf: every pub is a hole, and the aim is to go round in as few shots as possible. Here a "shot" is a forfeit shot, so a perfect round is no forfeits at all.</p>
   <div class="rules">
-  ${sec(1,'The course',`<ul><li><b>${N} holes</b>, one pub each, played in the order on the Route tab, starting at ${esc(PUBS[0]||'the first pub')}.</li><li>One drink per player per hole, your choice.</li><li><b>${mins} minutes</b> per hole. The clock starts when someone taps Start, and turns red and flashes for the last 5 minutes.</li><li>The clock can be paused (toilet breaks, queues at the bar) and stopped if you need to reset a hole.</li></ul>`)}
+  ${sec(1,'The course',`<ul><li><b>${N} holes</b>, one pub each, played in the order on the Route tab, starting at ${esc(PUBS[0]||'the first pub')}.</li><li>One drink per player per hole, your choice.</li><li><b>${mins} minutes</b> per hole${odd.length?`, except ${odd.join(', ')}`:''}. Each pub can have its own time in Edit route, and the clock uses that pub's time. The clock starts when someone taps Start, and turns red and flashes for the last 5 minutes.</li><li>The clock can be paused (toilet breaks, queues at the bar) and stopped if you need to reset a hole.</li></ul>`)}
   ${sec(2,'The rules',`<ol><li><b>Beat the clock.</b> Finish your drink within ${mins} minutes or it's a forfeit.</li><li><b>No repeats.</b> Never the same drink twice all day. Forfeit shots count too, so you can't have the same shot twice either.</li><li><b>Prove it.</b> Every round is logged with the drink and a photo.</li><li><b>Take the double.</b> Order a spirit and get offered a double? You have to accept.</li><li><b>Putt out.</b> Every drink has to be putted out, or it's a forfeit.</li></ol>`)}
   ${sec(3,'Scoring',`<ul><li><b>1 forfeit shot = 1 stroke.</b> Your score for a hole is the number of forfeit shots you took there.</li><li><b>Par is 0</b> on every hole. A clean hole (finished in time, putted out, no rule broken) scores 0.</li><li>Forfeits stack. Finish late <i>and</i> miss the putt and that hole costs you 2.</li><li><b>Out</b> is your total for holes 1 to ${half}, <b>In</b> is holes ${half+1} to ${N}, and <b>Total</b> is the whole round. With an odd number of pubs the front half gets the extra hole.</li><li><b>Lowest total wins.</b> If two players are level, whoever finished more drinks goes higher. Still level? You share the spot, and settle it at the bar.</li></ul>`)}
   ${sec(4,'What costs a shot',`<table class="rt"><tr><th>Reason</th><th>Shots</th></tr><tr><td>Missed the time limit (or didn't finish the drink)</td><td>1</td></tr><tr><td>Didn't putt out</td><td>1</td></tr><tr><td>Turned down a double</td><td>1</td></tr><tr><td>Double-up drink (had it before)</td><td>1</td></tr><tr><td>Anything else the group agrees on</td><td>1</td></tr></table><p class="rl-n">Each forfeit is one shot, logged with which shot it was and a photo. The shot has to be one you haven't had today.</p>`)}
@@ -1280,7 +1287,7 @@ async function cardsCanvas(){
     c.fillStyle='#fff';c.font='44px Anton';c.textAlign='left';c.fillText(k.title,ax+20,ay+ah-22,aw-40);c.restore();
     // stats
     const sy=ay+ah+14;rr(c,x+14,sy,cw-28,ch-(sy-y)-74,18);c.fillStyle='#fffcf3';c.fill();
-    const rowsS=[['Drinks sunk',`${k.st.drinks} / ${PUBS.length}`,k.st.drinks/PUBS.length],['Fastest pint',k.fast!=null?mm(k.fast):'–',k.fast?1-k.fast/LIMIT:0],['Average pace',k.avg!=null?mm(k.avg):'–',k.avg?1-k.avg/LIMIT:0],['Putt-out rate',k.putt+'%',k.putt/100],['Doubles taken',String(k.dbl),k.dbl/5],['Forfeit shots',String(k.st.fx),k.st.fx/7],['Rounds bought',String(k.rb),k.rb/5]];
+    const rowsS=[['Drinks sunk',`${k.st.drinks} / ${PUBS.length}`,k.st.drinks/PUBS.length],['Fastest pint',k.fast!=null?mm(k.fast):'–',k.fast?1-k.fast/DEF_LIMIT:0],['Average pace',k.avg!=null?mm(k.avg):'–',k.avg?1-k.avg/DEF_LIMIT:0],['Putt-out rate',k.putt+'%',k.putt/100],['Doubles taken',String(k.dbl),k.dbl/5],['Forfeit shots',String(k.st.fx),k.st.fx/7],['Rounds bought',String(k.rb),k.rb/5]];
     rowsS.forEach(([l,v,f],j)=>{const yy=sy+40+j*43;c.textAlign='left';c.fillStyle='#06150f';c.font='700 24px Barlow';c.fillText(l,x+34,yy);
       rr(c,x+214,yy-16,150,14,7);c.fillStyle='#e6dfcc';c.fill();const fw=Math.max(0,Math.min(1,f))*150;if(fw>2){rr(c,x+214,yy-16,fw,14,7);c.fillStyle=col;c.fill()}
       c.textAlign='right';c.fillStyle='#06150f';c.font='700 24px Barlow';c.fillText(v,x+cw-34,yy)});
@@ -1370,8 +1377,8 @@ function wivesReport(){condUsed=new Set();
   const timed=all.map(r=>({r,d:dur(r)})).filter(x=>x.d!=null&&x.d>=0).sort((a,b)=>a.d-b.d)[0];
   const rb=P.map(p=>({id:p.id,n:rounds(p.id)})).sort((a,b)=>b.n-a.n)[0];
   const walks=[];for(let i=0;i<N-1;i++){const m=walkMins(i);if(m!=null)walks.push(m)}const avgWalk=walks.length?walks.reduce((a,b)=>a+b,0)/walks.length:8;
-  const left=Math.max(0,N-h-(S.startedAt?0:0));const eta=new Date((S.startedAt?Math.max(Date.now(),curStart()):Date.now()+0)+left*(LIMIT+avgWalk*6e4));
-  if(!started){const t=TEE-Date.now();eta.setTime(TEE+N*(LIMIT+avgWalk*6e4))}
+  const left=Math.max(0,N-h-(S.startedAt?0:0));const eta=new Date((S.startedAt?Math.max(Date.now(),curStart()):Date.now()+0)+(()=>{let t=0;for(let k=h;k<h+left&&k<N;k++)t+=limitOf(k)+avgWalk*6e4;return t})());
+  if(!started){const t=TEE-Date.now();eta.setTime(TEE+PUBS.reduce((t,_,k)=>t+limitOf(k)+avgWalk*6e4,0))}
   let head;
   if(!started)head=pick(['CALM BEFORE THE STORM','HUSBANDS SPOTTED STRETCHING HAMSTRINGS','TEE OFF IMMINENT, WALLETS NERVOUS']);
   else if(done)head=pick([`${nk(lead.id).toUpperCase()} CROWNED CHAMPION, NOBODY CAN FIND THEIR KEYS`,`TOUR COMPLETE: ${nk(lead.id).toUpperCase()} INSUFFERABLE FOR A YEAR`,`IT'S OVER. ${nk(lead.id).toUpperCase()} WINS, KEBAB SHOP BRACES ITSELF`]);
@@ -1486,8 +1493,8 @@ function playerCard(pid){
     <div class="tt-art ${streak(pid)>=2?'sad':''}">${art}<div class="tt-name">${esc(title)}</div></div>
     <div class="tt-stats">
       ${bar('Drinks sunk',st.drinks,st.drinks/PUBS.length*100,st.drinks+' / '+PUBS.length)}
-      ${bar('Fastest pint',fast,fast?100-fast/LIMIT*100:0,fast!=null?mm(fast):'–')}
-      ${bar('Average pace',avg,avg?100-avg/LIMIT*100:0,avg!=null?mm(avg):'–')}
+      ${bar('Fastest pint',fast,fast?100-fast/DEF_LIMIT*100:0,fast!=null?mm(fast):'–')}
+      ${bar('Average pace',avg,avg?100-avg/DEF_LIMIT*100:0,avg!=null?mm(avg):'–')}
       ${bar('Putt-out rate',putt,putt,putt+'%')}
       ${bar('Doubles taken',dbl,dbl*20,String(dbl))}
       ${bar('Forfeit shots',st.fx,st.fx*15,String(st.fx))}
@@ -1627,7 +1634,7 @@ function drawLand(){
     if(cd.className!=='cd'||!cd.children.length){cd.className='cd';cd.innerHTML=lb.map(()=>'<div><b></b><span></span></div>').join('')}
     [...cd.children].forEach((d,i)=>{const b=d.firstChild,val=String(v[i]).padStart(i?2:1,'0');if(b.textContent!==val){b.textContent=val;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}d.lastChild.textContent=lb[i]})}
   const days=Math.ceil(t/864e5);
-  $('#l-course').innerHTML=`<span><b>${PUBS.length}</b> holes</span><span><b>${LIMIT/6e4}</b> min per hole</span><span>Tee off <b>${esc((ROUTE&&ROUTE.time)||'11:45')}</b></span><span>First tee: <b>${esc(PUBS[0])}</b></span>${t>0&&!S.startedAt?`<span><b>${days}</b> ${days===1?'day':'days'} to go</span>`:''}`;
+  $('#l-course').innerHTML=`<span><b>${PUBS.length}</b> holes</span><span><b>${DEF_LIMIT/6e4}</b> min per hole${mixedLimits()?' (mostly)':''}</span><span>Tee off <b>${esc((ROUTE&&ROUTE.time)||'11:45')}</b></span><span>First tee: <b>${esc(PUBS[0])}</b></span>${t>0&&!S.startedAt?`<span><b>${days}</b> ${days===1?'day':'days'} to go</span>`:''}`;
 }
 let squadKey='';
 function drawSquad(){
