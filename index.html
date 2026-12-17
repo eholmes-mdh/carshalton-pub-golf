@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261217160048">
+<meta name="build" content="20261217160158">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -87,6 +87,7 @@ select option{background:var(--bg2);color:var(--ink)}
 .drop:hover{border-color:var(--amber);color:var(--ink)}
 .drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fade .4s var(--ease)}
 .drop.has{min-height:200px;border-style:solid}
+.ph-rm{margin-top:8px;align-self:flex-start;justify-self:start;width:max-content;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:#ff8a7a;border-radius:10px;padding:8px 12px;font:700 14px Barlow,sans-serif;cursor:pointer}.ph-rm svg{width:14px;height:14px}.ph-rm.hide{display:none}
 .drop.has .ph-cta{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;padding:6px 12px;border-radius:99px;font-size:14px;z-index:1}
 .drop svg{width:26px;height:26px}
 .photo input:focus-visible+.drop{outline:3px solid #fff;outline-offset:2px}
@@ -1008,8 +1009,11 @@ function close(){ov.classList.remove('on');document.body.style.overflow='';setTi
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 light.addEventListener('click',()=>light.classList.remove('on'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(light.classList.contains('on'))light.classList.remove('on');else if(ov.classList.contains('on'))close()}});
-function photoField(cur){return `<div class="field photo"><span class="lbl">Photo</span><input id="f-photo" type="file" accept="image/*"><label for="f-photo" class="drop ${cur?'has':''}" id="f-drop">${cur?`<img src="${esc(img(cur))}" alt="Current photo"><span class="ph-cta">Change photo</span>`:`${IC.cam}<span>Take or choose a photo</span>`}</label></div>`}
-function wirePhoto(){const i=$('#f-photo'),d=$('#f-drop');i.addEventListener('change',()=>{const f=i.files[0];if(!f)return;d.classList.add('has');d.innerHTML='';const im=new Image();im.alt='New photo';im.src=URL.createObjectURL(f);const s=document.createElement('span');s.className='ph-cta';s.textContent='Change photo';d.append(im,s)})}
+function photoField(cur){return `<div class="field photo"><span class="lbl">Photo</span><input id="f-photo" type="file" accept="image/*"><label for="f-photo" class="drop ${cur?'has':''}" id="f-drop">${cur?`<img src="${esc(img(cur))}" alt="Current photo"><span class="ph-cta">Change photo</span>`:`${IC.cam}<span>Take or choose a photo</span>`}</label><button type="button" class="ph-rm ${cur?'':'hide'}" id="f-rm">${IC.x||'✕'} Remove photo</button></div>`}
+const photoGone=()=>{const d=$('#f-drop');return !!(d&&d.dataset.rm==='1')};
+function wirePhoto(){const i=$('#f-photo'),d=$('#f-drop'),rm=$('#f-rm');
+  if(rm)rm.onclick=()=>{i.value='';d.dataset.rm='1';d.classList.remove('has');d.innerHTML=IC.cam+'<span>Take or choose a photo</span>';rm.classList.add('hide');buzz&&buzz(1)};
+  i.addEventListener('change',()=>{const f=i.files[0];if(!f)return;delete d.dataset.rm;if(rm)rm.classList.remove('hide');d.classList.add('has');d.innerHTML='';const im=new Image();im.alt='New photo';im.src=URL.createObjectURL(f);const s=document.createElement('span');s.className='ph-cta';s.textContent='Change photo';d.append(im,s)})}
 function busy(btn,on,label){btn.disabled=on;btn.innerHTML=on?'<span class="spin"></span> Saving…':label}
 
 function drinkSheet(p,h){
@@ -1032,7 +1036,7 @@ function drinkSheet(p,h){
   const dl=sheet.querySelector('[data-x=del]');if(dl)dl.onclick=async()=>{if(!guard())return;close();await w(()=>del('rounds/'+rk(p,PIDS[h])))};
   $('#fm').onsubmit=async e=>{e.preventDefault();if(!guard())return;const name=inp.value.trim();if(!name)return;
     const btn=$('#f-save');busy(btn,true);
-    try{let photo=r.photo||null;const f=$('#f-photo').files[0];if(f)photo=await upload(f);
+    try{let photo=photoGone()?null:(r.photo||null);const f=$('#f-photo').files[0];if(f)photo=await upload(f);
       const d=dup(p,name,rk(p,PIDS[h]));
       const ty=sheet.querySelector('input[name=ty]:checked');
       await setRound(p,h,{drink:name,type:ty?ty.value:null,photo,dbl:$('#f-dbl').checked,note:$('#f-note').value.trim()});
@@ -1060,7 +1064,7 @@ function forfeitSheet(p,h,reason,id){
   const dl=sheet.querySelector('[data-x=del]');if(dl)dl.onclick=async()=>{if(!guard())return;close();await w(()=>del('forfeits/'+id))};
   $('#fm').onsubmit=async e=>{e.preventDefault();if(!guard())return;
     const btn=$('#f-save'),lab=btn.textContent;busy(btn,true);
-    try{let photo=f.photo||null;const fl=$('#f-photo').files[0];if(fl)photo=await upload(fl);
+    try{let photo=photoGone()?null:(f.photo||null);const fl=$('#f-photo').files[0];if(fl)photo=await upload(fl);
       const rs=sheet.querySelector('input[name=rs]:checked');
       const data={player:who.value,pub:PIDS[h],pubName:PUBS[h],reason:rs?rs.value:REASONS[4],shot:inp.value.trim(),photo,at:f.at||Date.now()};
       const fd=dup(who.value,data.shot,null,id);
@@ -1082,7 +1086,7 @@ function avatarSheet(pid){
   const clr=sheet.querySelector('[data-x=clr]');if(clr)clr.onclick=async()=>{if(!guard())return;close();await w(()=>put('players/'+pid,Object.assign({},d,{avatar:null,photo:null,nick:$('#f-nick')?.value.trim()||d.nick||null})))};
   $('#f-save').onclick=async()=>{if(!guard())return;const btn=$('#f-save');busy(btn,true);
     try{const f=$('#f-photo').files[0];let data;
-      if(f)data={avatar:null,photo:await upload(f)};else if(pick)data={avatar:pick,photo:null};else data={avatar:null,photo:d.photo||null};
+      if(f)data={avatar:null,photo:await upload(f)};else if(pick)data={avatar:pick,photo:null};else data={avatar:null,photo:photoGone()?null:(d.photo||null)};
       data=Object.assign({},d,data,{nick:$('#f-nick').value.trim().slice(0,24)||null});
       await w(()=>put('players/'+pid,data));close();toast(pl(pid).n+'\'s card updated');
     }catch(err){toast(err.message||String(err));busy(btn,false,'Save')}};
