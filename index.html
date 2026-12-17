@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261217164229">
+<meta name="build" content="20261217164826">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <script>(function(){var m;try{m=localStorage.getItem("pg-theme")}catch(e){}m=m||"auto";var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})()</script>
@@ -538,6 +538,12 @@ html[data-theme=dark] .barbtn{background:#255c3c!important;color:#eafff1!importa
 html[data-theme=dark] .btn.ghost{box-shadow:inset 0 0 0 1.5px #2f5a41}
 html[data-theme=dark] .undo button,html[data-theme=dark] .upd{background:var(--fair);color:#04170d}
 html[data-theme=dark] .switch input:checked+i{background:var(--fair)}
+.stars{display:flex;align-items:center;gap:2px;margin-top:4px}
+.st-l{color:var(--mute);font-weight:600;font-size:14px;margin-right:auto}
+.star{border:0;background:none;font-size:28px;line-height:1;padding:4px 3px;color:rgba(255,255,255,.18);cursor:pointer;transition:transform .15s var(--spring),color .15s}
+.star.on{color:var(--amber)}.star:active{transform:scale(1.3)}
+.rate-l{color:var(--amber);font-size:14px;letter-spacing:1px;margin-top:2px}.rate-l small{color:var(--mute);letter-spacing:0;margin-left:6px}
+.route li.cur .rate-l,.route li.cur .rate-l small{color:#1b1300}
 .uberbtn{background:#000;color:#fff;box-shadow:inset 0 0 0 1.5px #333;white-space:normal;height:auto;padding-top:8px;padding-bottom:8px}.ubt{text-align:left;line-height:1.2}.ubt small{display:block;font-weight:500;opacity:.7;font-size:13px}
 .ubermark{background:#fff;color:#000;font:700 13px/1 system-ui,-apple-system,Helvetica,Arial,sans-serif;letter-spacing:-.02em;padding:5px 7px;border-radius:6px;flex:none}
 
@@ -714,7 +720,7 @@ let sb=null,me=null,S={pub:0,cur:null,startedAt:null,done:false},R={},F={},view=
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pl=id=>P.find(p=>p.id===id)||{n:id,c:'#ccc'};
-let PLR={},BAR={},GEO={};
+let PLR={},BAR={},GEO={},RATE={};
 const rounds=pid=>Object.values(BAR).filter(b=>b.player===pid).length;
 const AVS=window.AVATARS||[];
 function avInner(id){const d=PLR[id]||{};if(d.photo)return `<img src="${esc(img(d.photo))}" alt="">`;const a=d.avatar&&AVS.find(x=>x.id===d.avatar);return a?a.svg:esc(pl(id).n[0])}
@@ -766,6 +772,11 @@ function dupText(d){
 
 /* ---------- derived ---------- */
 const round=(p,h)=>R[rk(p,PIDS[h])]||null;
+const myRate=(p,h)=>{const x=RATE[p+'_'+PIDS[h]];return x&&+x.stars||0};
+const pubRate=h=>{const v=P.map(p=>myRate(p.id,h)).filter(Boolean);return v.length?{avg:v.reduce((a,b)=>a+b,0)/v.length,n:v.length}:null};
+const starTxt=a=>'★'.repeat(Math.round(a))+'☆'.repeat(5-Math.round(a));
+const rankedPubs=()=>PUBS.map((n,h)=>({h,name:n,r:pubRate(h)})).filter(x=>x.r).sort((a,b)=>b.r.avg-a.r.avg||b.r.n-a.r.n);
+const starsUI=(p,h)=>{const v=myRate(p,h);return `<div class="stars" role="group" aria-label="Rate ${esc(PUBS[h])} for ${esc(pl(p).n)}"><span class="st-l">Rate the pub</span>${[1,2,3,4,5].map(i=>`<button class="star ${i<=v?'on':''}" data-a="rate" data-p="${p}" data-n="${i}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${i<=v}">★</button>`).join('')}</div>`};
 const dur=r=>!r||!r.finishedAt?null:r.startedAt?r.finishedAt-r.startedAt:r.limitAt?r.finishedAt-(r.limitAt-limitOf(Math.max(0,PIDS.indexOf(r.pub)))):null;
 const late=r=>!!(r&&r.finishedAt&&r.limitAt&&r.finishedAt>r.limitAt);
 const forfeitsAt=(p,h)=>Object.entries(F).filter(([,f])=>f.player===p&&f.pub===PIDS[h]);
@@ -818,6 +829,7 @@ function card(p,h){
     </div>
     ${has?`<label class="switch">Putted out<input type="checkbox" data-a="putt" data-p="${p.id}" ${r.putted?'checked':''}><i></i></label>`:''}
     <button class="btn sm ${(over&&!fin)||lt?'warn':'ghost'}" data-a="forfeit" data-p="${p.id}">${IC.plus} Forfeit shot</button>
+    ${starsUI(p.id,h)}
   </div>`;
 }
 function tick(force){
@@ -883,7 +895,7 @@ function renderRoute(){
   </div>
   <ol class="route ${editing?'ed':''}">${PUBS.map((n,i)=>`<li class="${i===S.pub?'cur':i<S.pub?'done':''}" data-i="${i}">
     <div class="n">${i<S.pub&&!editing?IC.check.replace('<svg','<svg width="20" height="20"'):i+1}</div>
-    ${editing?`<div class="rnw"><input class="input rn" data-i="${i}" value="${esc(n)}" aria-label="Pub ${i+1} name"><label class="wk-e">Time here <span class="selwrap sm"><select class="input pm" data-i="${i}" aria-label="Time at ${esc(n)}"><option value="">Default (${DEF_LIMIT/6e4} min)</option>${[10,15,20,25,30,35,40,45,50,60,75,90].map(m=>`<option value="${m}" ${pubMins(i)===m?'selected':''}>${m} min</option>`).join('')}${pubMins(i)&&![10,15,20,25,30,35,40,45,50,60,75,90].includes(pubMins(i))?`<option value="${pubMins(i)}" selected>${pubMins(i)} min</option>`:''}</select></span></label>${i<PUBS.length-1?`<label class="wk-e">Walk to next pub <input class="input wk" type="number" inputmode="numeric" min="0" max="120" data-i="${i}" value="${esc(ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(i)]!=null?ROUTE.walks[legKey(i)]:'')}" placeholder="${walkEst(i)??'?'}"> min</label>`:''}</div>`:`<div><div class="pn">${esc(n)}</div><div class="dl">${dirs(n)}</div>${pubMins(i)&&limitOf(i)!==DEF_LIMIT?`<div class="wk-l pm-l">${limitOf(i)/6e4} minutes at this pub</div>`:''}${walkMins(i)!=null?`<div class="wk-l">${walkTxt(i)} to ${esc(PUBS[i+1])}</div>`:i<PUBS.length-1?`<div class="wk-l">Walk to ${esc(PUBS[i+1])}: not found on the map yet. Add it in Edit route.</div>`:''}</div>`}
+    ${editing?`<div class="rnw"><input class="input rn" data-i="${i}" value="${esc(n)}" aria-label="Pub ${i+1} name"><label class="wk-e">Time here <span class="selwrap sm"><select class="input pm" data-i="${i}" aria-label="Time at ${esc(n)}"><option value="">Default (${DEF_LIMIT/6e4} min)</option>${[10,15,20,25,30,35,40,45,50,60,75,90].map(m=>`<option value="${m}" ${pubMins(i)===m?'selected':''}>${m} min</option>`).join('')}${pubMins(i)&&![10,15,20,25,30,35,40,45,50,60,75,90].includes(pubMins(i))?`<option value="${pubMins(i)}" selected>${pubMins(i)} min</option>`:''}</select></span></label>${i<PUBS.length-1?`<label class="wk-e">Walk to next pub <input class="input wk" type="number" inputmode="numeric" min="0" max="120" data-i="${i}" value="${esc(ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(i)]!=null?ROUTE.walks[legKey(i)]:'')}" placeholder="${walkEst(i)??'?'}"> min</label>`:''}</div>`:`<div><div class="pn">${esc(n)}</div><div class="dl">${dirs(n)}</div>${pubRate(i)?`<div class="rate-l">${starTxt(pubRate(i).avg)}<small>${pubRate(i).avg.toFixed(1)} from ${pubRate(i).n}</small></div>`:''}${pubMins(i)&&limitOf(i)!==DEF_LIMIT?`<div class="wk-l pm-l">${limitOf(i)/6e4} minutes at this pub</div>`:''}${walkMins(i)!=null?`<div class="wk-l">${walkTxt(i)} to ${esc(PUBS[i+1])}</div>`:i<PUBS.length-1?`<div class="wk-l">Walk to ${esc(PUBS[i+1])}: not found on the map yet. Add it in Edit route.</div>`:''}</div>`}
     ${editing?`<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn ghost sm ic" data-a="up" data-i="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button><button class="btn ghost sm ic" data-a="down" data-i="${i}" ${i===PUBS.length-1?'disabled':''} aria-label="Move down">↓</button><button class="btn ghost sm ic" data-a="rm" data-i="${i}" ${PUBS.length<2?'disabled':''} aria-label="Remove">✕</button></div>`
       :i===S.pub?'<span class="here">We\'re here</span>':`<button class="btn ghost sm" data-a="goto" data-h="${i}">Go here</button>`}
   </li>`).join('')}</ol>
@@ -972,6 +984,7 @@ function apply(id,data){
   else if(id==='game/route'){ROUTE=data||DEFAULT_ROUTE;syncRoute()}
   else if(id.startsWith('rounds/')){const k=id.slice(7);if(data)R[k]=data;else delete R[k]}
   else if(id.startsWith('bar/')){const k=id.slice(4);if(data)BAR[k]=data;else delete BAR[k]}
+  else if(id.startsWith('rate/')){const k=id.slice(5);if(data)RATE[k]=data;else delete RATE[k]}
   else if(id.startsWith('players/')){const k=id.slice(8);if(data)PLR[k]=data;else delete PLR[k];const b=document.getElementById('me');if(b&&me&&k===me)b.innerHTML=av(me)+'<span>'+esc(pl(me).n)+'</span>'}
   else if(id.startsWith('geo/')){const k=id.slice(4);if(data)GEO[k]=data;else delete GEO[k]}
   else if(id.startsWith('forfeits/')){const k=id.slice(9);if(data)F[k]=data;else delete F[k]}
@@ -1011,7 +1024,7 @@ function idb(op,k,v){return new Promise(res=>{try{const rq=indexedDB.open('pubgo
 let undoGroup=null,undoT=0,undoNo=false;
 function remember(id,next){if(undoNo)return;if(!undoGroup){undoGroup={ops:[],id:newId()};setTimeout(showUndo,60)}
   if(!undoGroup.ops.some(o=>o.id===id))undoGroup.ops.push({id,next:next==null?null:1,prev:RAW[id]===undefined?null:JSON.parse(JSON.stringify(RAW[id]))})}
-const undoLabel=o=>{const id=o.id,v=o.prev==null?'added':o.next==null?'removed':'updated';return id==='game/state'?'Clock or hole changed':id==='game/route'?'Route changed':id.startsWith('rounds/')?'Drink '+(v==='added'?'saved':v):id.startsWith('forfeits/')?'Forfeit '+(v==='added'?'logged':v):id.startsWith('players/')?'Player card updated':id.startsWith('bar/')?'Bar pick '+(v==='removed'?'removed':'saved'):'Saved'};
+const undoLabel=o=>{const id=o.id,v=o.prev==null?'added':o.next==null?'removed':'updated';return id==='game/state'?'Clock or hole changed':id==='game/route'?'Route changed':id.startsWith('rounds/')?'Drink '+(v==='added'?'saved':v):id.startsWith('forfeits/')?'Forfeit '+(v==='added'?'logged':v):id.startsWith('players/')?'Player card updated':id.startsWith('bar/')?'Bar pick '+(v==='removed'?'removed':'saved'):id.startsWith('rate/')?'Pub rating '+(v==='removed'?'cleared':'saved'):'Saved'};
 let lastUndo=null;
 function showUndo(){const g=undoGroup;undoGroup=null;if(!g||!g.ops.length)return;lastUndo=g;
   let e=document.getElementById('undo');if(!e){e=document.createElement('div');e.id='undo';e.className='undo';e.setAttribute('role','status');document.body.appendChild(e)}
@@ -1193,9 +1206,10 @@ const RESETS=[
   {k:'rounds',pre:'rounds/',t:'Drinks, scores and photos',d:'Every drink logged, putt results and timings'},
   {k:'forfeits',pre:'forfeits/',t:'Forfeits',d:'All forfeit shots'},
   {k:'bar',pre:'bar/',t:'Bar rounds',d:'The “Who’s going to the bar” tally'},
+  {k:'rate',pre:'rate/',t:'Pub ratings',d:'Everyone’s star ratings'},
   {k:'game',pre:'game/state',t:'Clock and current hole',d:'Back to hole 1, clock stopped, tour not finished'}];
-const RSEL={rounds:true,forfeits:true,bar:true,game:true};
-function resetCounts(){const c={rounds:Object.keys(R).length,forfeits:Object.keys(F).length,bar:Object.keys(BAR).length,game:S.startedAt||S.done||(S.cur&&S.cur!==PIDS[0])?1:0};return c}
+const RSEL={rounds:true,forfeits:true,bar:true,rate:true,game:true};
+function resetCounts(){const c={rounds:Object.keys(R).length,forfeits:Object.keys(F).length,bar:Object.keys(BAR).length,rate:Object.keys(RATE).length,game:S.startedAt||S.done||(S.cur&&S.cur!==PIDS[0])?1:0};return c}
 /* ---------- walking time between pubs ---------- */
 const legKey=h=>PIDS[h]+'>'+PIDS[h+1];
 function walkEst(h){const a=GEO[PIDS[h]],b=GEO[PIDS[h+1]];if(!a||!b||a.q!==PUBS[h]||b.q!==PUBS[h+1]||a.lat==null||b.lat==null)return null;
@@ -1229,7 +1243,7 @@ function renderRules(){
   const sec=(n,t,body)=>`<section class="rc"><div class="rc-h"><span>${n}</span><h3>${t}</h3></div>${body}</section>`;
   $('#v-rules').innerHTML=`<h2 class="title">Club Rules</h2><p class="rl-intro">Pub golf plays like real golf: every pub is a hole, and the aim is to go round in as few shots as possible. Here a "shot" is a forfeit shot, so a perfect round is no forfeits at all.</p>
   <div class="rules">
-  ${sec(1,'The course',`<ul><li><b>${N} holes</b>, one pub each, played in the order on the Route tab, starting at ${esc(PUBS[0]||'the first pub')}.</li><li>One drink per player per hole, your choice.</li><li><b>${mins} minutes</b> per hole${odd.length?`, except ${odd.join(', ')}`:''}. Each pub can have its own time in Edit route, and the clock uses that pub's time. The clock starts when someone taps Start, and turns red and flashes for the last 5 minutes.</li><li>The clock can be paused (toilet breaks, queues at the bar) and stopped if you need to reset a hole.</li></ul>`)}
+  ${sec(1,'The course',`<ul><li><b>${N} holes</b>, one pub each, played in the order on the Route tab, starting at ${esc(PUBS[0]||'the first pub')}.</li><li>One drink per player per hole, your choice.</li><li><b>${mins} minutes</b> per hole${odd.length?`, except ${odd.join(', ')}`:''}. Each pub can have its own time in Edit route, and the clock uses that pub's time. The clock starts when someone taps Start, and turns red and flashes for the last 5 minutes.</li><li>The clock can be paused (toilet breaks, queues at the bar) and stopped if you need to reset a hole.</li><li>Everyone can rate each pub out of 5 stars on This hole. Ratings don't affect the score, but the best and worst pubs make the Results and the Wives Report.</li></ul>`)}
   ${sec(2,'The rules',`<ol><li><b>Beat the clock.</b> Finish your drink within ${mins} minutes or it's a forfeit.</li><li><b>No repeats.</b> Never the same drink twice all day. Forfeit shots count too, so you can't have the same shot twice either.</li><li><b>Prove it.</b> Every round is logged with the drink and a photo.</li><li><b>Take the double.</b> Order a spirit and get offered a double? You have to accept.</li><li><b>Putt out.</b> Every drink has to be putted out, or it's a forfeit.</li></ol>`)}
   ${sec(3,'Scoring',`<ul><li><b>1 forfeit shot = 1 stroke.</b> Your score for a hole is the number of forfeit shots you took there.</li><li><b>Par is 0</b> on every hole. A clean hole (finished in time, putted out, no rule broken) scores 0.</li><li>Forfeits stack. Finish late <i>and</i> miss the putt and that hole costs you 2.</li><li><b>Out</b> is your total for holes 1 to ${half}, <b>In</b> is holes ${half+1} to ${N}, and <b>Total</b> is the whole round. With an odd number of pubs the front half gets the extra hole.</li><li><b>Lowest total wins.</b> If two players are level, whoever finished more drinks goes higher. Still level? You share the spot, and settle it at the bar.</li></ul>`)}
   ${sec(4,'What costs a shot',`<table class="rt"><tr><th>Reason</th><th>Shots</th></tr><tr><td>Missed the time limit (or didn't finish the drink)</td><td>1</td></tr><tr><td>Didn't putt out</td><td>1</td></tr><tr><td>Turned down a double</td><td>1</td></tr><tr><td>Double-up drink (had it before)</td><td>1</td></tr><tr><td>Anything else the group agrees on</td><td>1</td></tr></table><p class="rl-n">Each forfeit is one shot, logged with which shot it was and a photo. The shot has to be one you haven't had today.</p>`)}
@@ -1317,8 +1331,9 @@ async function recapCanvas(){
   if(timed[0])aw.push(['Fastest pint',`${pl(timed[0].r.player).n} · ${mm(timed[0].d)}`,timed[0].r.drink||'']);
   const rb=most(rounds);if(rb)aw.push(['Got the most rounds in',`${rb.p.n} · ${rb.v}`,'']);
   const pt=most(id=>stats(id).putts);if(pt)aw.push(['Best putter',`${pt.p.n} · ${pt.v} putted`,'']);
+  const rp=rankedPubs();if(rp.length)aw.push(['Pub of the day',rp[0].name,`${rp[0].r.avg.toFixed(1)} stars`]);if(rp.length>1&&rp[rp.length-1].r.avg<rp[0].r.avg)aw.push(['Worst pub',rp[rp.length-1].name,`${rp[rp.length-1].r.avg.toFixed(1)} stars`]);
   const fx=rows[rows.length-1];if(fx.fx>0&&fx.pos>1)aw.push(['Wooden spoon',`${fx.p.n} · ${fx.fx} shot${fx.fx>1?'s':''}`,'']);
-  const aw4=aw.slice(0,4),cw=(W-120-20)/2;
+  const aw4=aw.slice(0,6),cw=(W-120-20)/2;
   aw4.forEach((a,i)=>{const x=60+(i%2)*(cw+20),yy=y+Math.floor(i/2)*150;rr(c,x,yy,cw,130,24);c.fillStyle='rgba(6,21,15,.5)';c.fill();
     c.textAlign='left';c.fillStyle='#9fc2b1';c.font='700 26px Barlow';c.fillText(a[0].toUpperCase(),x+28,yy+44);
     c.fillStyle='#f4f7f2';c.font='700 36px Barlow';c.fillText(a[1],x+28,yy+90,cw-56);
@@ -1467,6 +1482,7 @@ function wivesReport(){condUsed=new Set();
   if(dbl)items.push(['Doubles accepted',`${dbl}. Rules are rules.`]);
   if(af.length)items.push(['Alcohol-free incidents',`${af.length}. ${nk(af[0].player)} has been asked if his wife knows.`]);
   if(wine.length)items.push(['Wine o\'clock',`${nk(wine[0].player)} went for ${wine[0].drink||'wine'}. Cucumber sandwiches have been requested.`]);
+  {const rp=rankedPubs();if(rp.length)items.push(['Venue review',`${rp[0].name} rated best (${rp[0].r.avg.toFixed(1)}/5)`+(rp.length>1&&rp[rp.length-1].r.avg<rp[0].r.avg?`. ${rp[rp.length-1].name} rated worst (${rp[rp.length-1].r.avg.toFixed(1)}/5). The carpet has been described as sticky.`:'.')])}
   if(timed)items.push(['Fastest pint',`${nk(timed.r.player)} in ${mm(timed.d)}. Nobody is proud of this.`]);
   if(!done)items.push(['Estimated arrival home',`${hm(eta)}. Add 45 minutes for the kebab shop.`]);
   items.push(['Advice to readers',pick(['Leave the porch light on.','Paracetamol and a pint of water by the bed are recommended.','Do not ask them about their putting.','Hide the good towels.','Expect to hear about the "incredible putt" for some time.'])]);
@@ -1627,6 +1643,8 @@ document.addEventListener('click',e=>{
   else if(a==='rm'){if(guard())renderRoute.rm(+t.dataset.i)}
   else if(a==='avatar')avatarSheet(p);
   else if(a==='uber')uberHome(me);
+  else if(a==='rate'){if(!guard())return;const n=+t.dataset.n,k='rate/'+p+'_'+PIDS[h],cur=myRate(p,h);buzz(1);
+    if(n===cur)w(()=>del(k));else w(()=>put(k,{player:p,pub:PIDS[h],pubName:PUBS[h],stars:n,at:Date.now()}))}
   else if(a==='pcard')playerCard(p);
   else if(a==='bar')barSpin();
   else if(a==='recap')shareSheet('Results',async()=>[await recapCanvas(),await albumCanvas()].filter(Boolean));
@@ -1680,7 +1698,7 @@ async function pull(){
 }
 let cacheLoaded=false;
 function loadRows(data){
-  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};PLR={};BAR={};GEO={};for(const k in RAW)delete RAW[k];
+  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};PLR={};BAR={};GEO={};RATE={};for(const k in RAW)delete RAW[k];
   for(const r of data)apply(r.id,r.data);
   for(const o of Q)if(o.id)apply(o.id,o.t==='put'?o.data:null);
   syncRoute();
