@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261217163436">
+<meta name="build" content="20261217163709">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <script>(function(){var m;try{m=localStorage.getItem("pg-theme")}catch(e){}m=m||"auto";var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})()</script>
@@ -531,9 +531,14 @@ html[data-theme=dark] .sheet{background:linear-gradient(180deg,#1a201d,var(--bg)
 html[data-theme=dark] .popc{background:linear-gradient(180deg,#1c2320,var(--bg))}
 html[data-theme=dark] .land{background:linear-gradient(180deg,#0e1211 0%,#171d1a 45%,#0b0e0d 100%)}
 html[data-theme=dark] .sk{background:linear-gradient(90deg,var(--card2),#1f2623,var(--card2));background-size:200% 100%}
-html[data-theme=dark] .barbtn{background:linear-gradient(180deg,#2a322e,#202724);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 html[data-theme=dark] .route li.cur .n,html[data-theme=dark] .here::before{background:#111}
-.uberbtn{background:#000;color:#fff;box-shadow:inset 0 0 0 1.5px #333}
+html[data-theme=dark]{--fair:#3fae68;--fair2:#6fd391}
+html[data-theme=dark] .btn:not(.ghost):not(.warn):not(.danger):not(.uberbtn){background:linear-gradient(180deg,var(--fair2),var(--fair));color:#04170d;box-shadow:0 6px 16px -8px rgba(63,174,104,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-theme=dark] .barbtn{background:linear-gradient(180deg,#2c6a45,#1f4f33)!important;color:#eafff1!important;box-shadow:inset 0 0 0 1.5px #3a7d55!important}
+html[data-theme=dark] .btn.ghost{box-shadow:inset 0 0 0 1.5px #2f5a41}
+html[data-theme=dark] .undo button,html[data-theme=dark] .upd{background:var(--fair);color:#04170d}
+html[data-theme=dark] .switch input:checked+i{background:var(--fair)}
+.uberbtn{background:#000;color:#fff;box-shadow:inset 0 0 0 1.5px #333;white-space:normal;height:auto;padding-top:8px;padding-bottom:8px}.ubt{text-align:left;line-height:1.2}.ubt small{display:block;font-weight:500;opacity:.7;font-size:13px}
 .ubermark{background:#fff;color:#000;font:700 13px/1 system-ui,-apple-system,Helvetica,Arial,sans-serif;letter-spacing:-.02em;padding:5px 7px;border-radius:6px;flex:none}
 </style>
 </head>
@@ -763,7 +768,7 @@ function renderNow(){
       ${run?`${S.pausedAt?`<button class="btn sm" data-a="resume">${IC.play} Resume</button>`:`<button class="btn ghost sm" data-a="pause">${IC.pause} Pause</button>`}<button class="btn ghost sm" data-a="reset">${IC.stop} Stop</button>`:`<button class="btn" data-a="start">${IC.play} Start the ${LIMIT/6e4} minutes</button>`}
       ${h<PUBS.length-1?`<button class="btn ${run?'':'ghost'}" data-a="next">Next pub ${IC.next}</button>`:(S.done?'':`<button class="btn" data-a="finish">${IC.flag} Finish the tour</button>`)}
       ${h>0?`<button class="btn ghost sm" data-a="prev" aria-label="Back a hole">${IC.back}</button>`:''}
-      <button class="btn sm barbtn" data-a="bar">${IC.glass.replace('<svg','<svg width="18" height="18"')} Who's going to the bar?</button><button class="btn ghost sm wivesbtn" data-a="wives">📰 Wives Report</button>${me?`<button class="btn sm wivesbtn uberbtn" data-a="uber" aria-label="Open Uber to get home"><span class="ubermark">Uber</span> I'm drunk, help me get home!${PLR[me]&&PLR[me].home&&PLR[me].home.pc?'':' (add postcode)'}</button>`:''}
+      <button class="btn sm barbtn" data-a="bar">${IC.glass.replace('<svg','<svg width="18" height="18"')} Who's going to the bar?</button><button class="btn ghost sm wivesbtn" data-a="wives">📰 Wives Report</button>${me?`<button class="btn sm wivesbtn uberbtn" data-a="uber" aria-label="Open Uber to get home"><span class="ubermark">Uber</span> <span class="ubt">I'm drunk, help me get home!${PLR[me]&&PLR[me].home&&PLR[me].home.pc?'':'<small>Tap to add your postcode first</small>'}</span></button>`:''}
     </div>
   </div>
   <div class="players">${P.map(p=>card(p,h)).join('')}</div>`;
