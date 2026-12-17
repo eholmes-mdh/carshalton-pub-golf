@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261217153616">
+<meta name="build" content="20261217153655">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -333,7 +333,7 @@ body.has-undo .upd{bottom:calc(84px + env(safe-area-inset-bottom))}
 .bc-art .tt-ini{font-size:110px}
 .bc-name{font:400 32px Anton,sans-serif;padding:6px 0 2px;background:#fffdf5;border-radius:0 0 14px 14px;margin-top:6px}
 .bar-msg{font-size:22px;font-weight:700;min-height:32px}.bar-msg b{color:var(--amber);font-family:Anton,sans-serif;font-weight:400;font-size:28px}
-.lr[data-a],.squad [data-a]{cursor:pointer}
+.lr[data-a],.squad [data-a],h3[data-a]{cursor:pointer}
 .tt-ov{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;padding:16px;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s;perspective:1200px;overflow:auto}
 .tt-ov.on{opacity:1}
 .tt{margin-top:auto;flex:none;width:min(340px,100%);border-radius:22px;padding:10px;background:linear-gradient(160deg,var(--pc),#fff 55%,var(--pc));box-shadow:0 30px 60px -20px #000,0 0 0 3px #06150f;color:#06150f;transform:rotateY(100deg) scale(.8);transition:transform .7s var(--spring)}
@@ -888,7 +888,7 @@ function renderBook(){
     const items=[];
     for(let h=0;h<PUBS.length;h++){const r=round(p.id,h);if(r&&r.drink)items.push({h,name:r.drink,photo:r.photo,kind:'Drink'+(r.dbl?' · double':'')});
       for(const[,f]of forfeitsAt(p.id,h))items.push({h,name:f.shot||'Shot not named',photo:f.photo,kind:'Forfeit · '+(f.reason||''),f:1})}
-    return `<section><div class="ph-row">${av(p.id)}<h3 style="font-size:26px">${esc(p.n)}</h3><span class="chip">${items.length}</span></div><ul>${items.length?items.map(it=>`<li class="${it.f?'f':''}">${it.photo?`<img src="${esc(img(it.photo))}" alt="${esc(it.name)}" loading="lazy">`:`<span class="np">${IC.glass.replace('<svg','<svg width="24" height="24"')}</span>`}<div><b>${esc(it.name)}</b><small>Hole ${it.h+1}, ${esc(PUBS[it.h])} · ${esc(it.kind)}</small></div></li>`).join(''):'<li style="display:block;color:var(--mute)">Nothing yet</li>'}</ul></section>`}).join('')}</div>`;
+    return `<section><div class="ph-row">${av(p.id,1)}<h3 style="font-size:26px" data-a="pcard" data-p="${p.id}" role="button" tabindex="0">${esc(p.n)}</h3><span class="chip">${items.length}</span></div><ul>${items.length?items.map(it=>`<li class="${it.f?'f':''}">${it.photo?`<img src="${esc(img(it.photo))}" alt="${esc(it.name)}" loading="lazy">`:`<span class="np">${IC.glass.replace('<svg','<svg width="24" height="24"')}</span>`}<div><b>${esc(it.name)}</b><small>Hole ${it.h+1}, ${esc(PUBS[it.h])} · ${esc(it.kind)}</small></div></li>`).join(''):'<li style="display:block;color:var(--mute)">Nothing yet</li>'}</ul></section>`}).join('')}</div>`;
 }
 let meKey='';
 function drawMe(){const b=document.getElementById('me');if(!b||!me)return;const h=av(me)+'<span>'+esc(pl(me).n)+'</span>';if(h!==meKey){meKey=h;b.innerHTML=h}}
