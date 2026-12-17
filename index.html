@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261217152249">
+<meta name="build" content="20261217152507">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1319,6 +1319,40 @@ async function shareSheet(title,canvases,text){
   const tx=bb.querySelector('[data-x=tx]');if(tx)tx.onclick=async()=>{try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('Copied. Paste it into WhatsApp.')}}catch(e){}};
   bb.querySelector('[data-x=cl]').onclick=bye;
 }
+/* ---------- photos of the day ---------- */
+function dayPhotos(){const out=[];
+  for(const r of Object.values(R))if(r.photo){const h=holeOf(r.pub);out.push({path:r.photo,player:r.player,h,pub:h>=0?PUBS[h]:(r.pubName||''),cap:r.drink||'',kind:'drink',at:r.at||0})}
+  for(const f of Object.values(F))if(f.photo){const h=holeOf(f.pub);out.push({path:f.photo,player:f.player,h,pub:h>=0?PUBS[h]:(f.pubName||''),cap:f.shot||'Forfeit shot',kind:'forfeit',at:f.at||0})}
+  return out.sort((a,b)=>(a.h-b.h)||(a.at-b.at))}
+function spread(list,n){if(list.length<=n)return list.slice();const out=[],step=list.length/n;for(let i=0;i<n;i++)out.push(list[Math.floor(i*step+step/2)]);return out}
+async function loadPhotos(list){const ims=await Promise.all(list.map(x=>photoImg(x.path)));return list.map((x,i)=>({...x,im:ims[i]})).filter(x=>x.im)}
+function chip(c,x,y,id,size=26){const n=pl(id).n;c.font=`700 ${size}px Barlow`;const w=c.measureText(n).width+size*1.6;rr(c,x,y,w,size*1.55,size*.78);c.fillStyle=pl(id).c;c.fill();c.fillStyle='#06150f';c.textAlign='left';c.fillText(n,x+size*.8,y+size*1.12);return w}
+function photoTile(c,ph,x,y,w,h,big){c.save();rr(c,x,y,w,h,big?34:24);c.clip();cover(c,ph.im,x,y,w,h);
+  const gg=c.createLinearGradient(0,y+h*.45,0,y+h);gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(1,'rgba(0,0,0,.82)');c.fillStyle=gg;c.fillRect(x,y,w,h);
+  const pad=big?30:18,fs=big?44:Math.max(22,Math.min(30,w/12));
+  c.fillStyle='#fff';c.font=`${fs}px Anton`;c.textAlign='left';c.fillText(ph.cap.toUpperCase(),x+pad,y+h-pad-fs*.9,w-pad*2);
+  c.fillStyle='rgba(255,255,255,.8)';c.font=`600 ${fs*.6}px Barlow`;c.fillText(`Hole ${ph.h+1} · ${ph.pub}`,x+pad,y+h-pad,w-pad*2);
+  chip(c,x+pad,y+pad,ph.player,big?28:20);
+  if(ph.kind==='forfeit'){c.font=`700 ${big?26:18}px Barlow`;const t='FORFEIT',tw=c.measureText(t).width+28;rr(c,x+w-pad-tw,y+pad,tw,big?44:32,10);c.fillStyle='#ff5a3c';c.fill();c.fillStyle='#fff';c.textAlign='center';c.fillText(t,x+w-pad-tw/2,y+pad+(big?31:23))}
+  c.restore();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.14)';rr(c,x,y,w,h,big?34:24);c.stroke()}
+async function albumCanvas(){
+  const list=await loadPhotos(spread(dayPhotos(),9));if(!list.length)return null;
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');bgPaper(c,W,H);
+  // glow blobs
+  for(const [x,y,r,col] of [[180,260,420,'rgba(255,184,28,.16)'],[900,1200,520,'rgba(110,231,160,.12)'],[300,1700,420,'rgba(124,198,255,.10)']]){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+  c.textAlign='left';c.fillStyle='#ffb81c';c.font='26px Anton';c.fillText('CARSHALTON PUB GOLF',60,92);
+  c.fillStyle='#f4f7f2';c.font='118px Anton';c.fillText('THE PHOTO',56,206);c.fillStyle='#ffb81c';c.fillText('ALBUM',56,320);
+  c.textAlign='right';c.fillStyle='#9fc2b1';c.font='600 30px Barlow';c.fillText(new Date(TEE).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),W-60,92);
+  c.font='88px Anton';c.fillStyle='rgba(255,184,28,.55)';c.fillText(String(dayPhotos().length).padStart(2,'0'),W-60,320);c.font='700 24px Barlow';c.fillStyle='#9fc2b1';c.fillText('PHOTOS TAKEN',W-60,350);
+  const X=50,Wd=W-100,g=18,top=390,avail=H-top-70;const n=list.length;
+  // layouts: hero + rows of 2/3
+  const rows=n===1?[[1]]:n===2?[[1],[1]]:n===3?[[1],[2]]:n===4?[[1],[3]]:n===5?[[1],[2],[2]]:n===6?[[1],[2],[3]]:n===7?[[1],[3],[3]]:n===8?[[1],[2],[2],[3]]:[[1],[3],[2],[3]];
+  const wts=rows.map((r,i)=>i===0?1.55:r[0]===2?1.05:.8),tot=wts.reduce((a,b)=>a+b,0),hs=wts.map(w=>(avail-g*(rows.length-1))*w/tot);
+  let y=top,k=0;
+  rows.forEach((r,i)=>{const cols=r[0],cw=(Wd-g*(cols-1))/cols;for(let j=0;j<cols&&k<n;j++,k++)photoTile(c,list[k],X+j*(cw+g),y,cw,hs[i],i===0);y+=hs[i]+g});
+  c.textAlign='center';c.fillStyle='#9fc2b1';c.font='600 24px Barlow';c.fillText('Every photo logged with a drink or a forfeit',W/2,H-30);
+  return cv}
+const EVID=['{n} at {p}. Claims it was "just the one".','Exhibit A: {d}. {n} denies everything.','{n}, hole {h}. Witnesses describe him as "fine".','{n} pictured moments before regret.','{n} with {d}. His mother would be proud. Probably.','Caught on camera: {n} at {p}.','{n}, hole {h}. Not his first, not his last.','{n} demonstrates "responsible drinking".'];
 /* ---------- the Wives Report: a cheeky bulletin from the course ---------- */
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const nk=id=>{const d=PLR[id]||{},p=pl(id);return d.nick||p.nick||p.n};
@@ -1353,13 +1387,16 @@ function wivesReport(){condUsed=new Set();
   if(timed)items.push(['Fastest pint',`${nk(timed.r.player)} in ${mm(timed.d)}. Nobody is proud of this.`]);
   if(!done)items.push(['Estimated arrival home',`${hm(eta)}. Add 45 minutes for the kebab shop.`]);
   items.push(['Advice to readers',pick(['Leave the porch light on.','Paracetamol and a pint of water by the bed are recommended.','Do not ask them about their putting.','Hide the good towels.','Expect to hear about the "incredible putt" for some time.'])]);
-  return{head,items,stamp:hm(now),by:me?nk(me):'the course reporter'};
+  const ph=dayPhotos(),fx=ph.filter(x=>x.kind==='forfeit'),dr=ph.filter(x=>x.kind!=='forfeit');
+  const ev=[...spread(fx,2),...spread(dr,4)].slice(0,4).sort((a,b)=>a.h-b.h);const used=new Set();
+  const evidence=ev.map(x=>{let t;do{t=pick(EVID)}while(used.has(t)&&used.size<EVID.length);used.add(t);return{...x,line:t.replace(/{n}/g,nk(x.player)).replace(/{p}/g,x.pub).replace(/{h}/g,x.h+1).replace(/{d}/g,x.cap||'a drink')}});
+  return{head,items,evidence,stamp:hm(now),by:me?nk(me):'the course reporter'};
 }
 function wivesText(w){return `📰 *THE WIVES REPORT*\n_Carshalton Pub Golf · ${w.stamp}_\n\n*${w.head}*\n\n`+w.items.map(([t,v])=>`*${t}:* ${v.includes('\n')?'\n'+v.split('\n').map(l=>'• '+l).join('\n'):v}`).join('\n\n')+`\n\n_Filed by ${w.by}. This report has been approved by nobody._`}
 async function wivesCanvas(w){
   try{await Promise.all([document.fonts.load('80px Anton'),document.fonts.load('700 34px Barlow')])}catch(e){}
-  const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=2600;const c=cv.getContext('2d');
-  c.fillStyle='#f6f0e1';c.fillRect(0,0,W,2600);
+  const W=1080,cv=document.createElement('canvas');cv.width=W;cv.height=4200;const c=cv.getContext('2d');
+  c.fillStyle='#f6f0e1';c.fillRect(0,0,W,4200);
   c.fillStyle='#1a1a1a';c.textAlign='center';c.font='120px Anton';c.fillText('THE WIVES REPORT',W/2,150);
   c.fillRect(60,180,W-120,6);c.fillRect(60,192,W-120,2);
   c.font='600 28px Barlow';c.fillStyle='#555';c.fillText(`Carshalton Pub Golf  ·  Special edition  ·  ${w.stamp}  ·  Free (unlike the drinks)`,W/2,232);
@@ -1371,6 +1408,20 @@ async function wivesCanvas(w){
     c.fillStyle='#1a1a1a';c.font='34px Georgia, "Times New Roman", serif';
     if(v.includes('\n')){for(const l of v.split('\n')){c.fillText('•',80,y);y=wrapText(c,l,112,y,W-190,44)}}else y=wrapText(c,v,70,y,W-140,44);
     y+=26}
+  const ev=w.evidence&&w.evidence.length?await loadPhotos(w.evidence):[];
+  if(ev.length){c.fillStyle='#1a1a1a';c.fillRect(60,y,W-120,4);y+=70;c.textAlign='center';c.font='64px Anton';c.fillStyle='#1a1a1a';c.fillText('PHOTOGRAPHIC EVIDENCE',W/2,y);y+=24;
+    c.font='italic 28px Georgia, serif';c.fillStyle='#555';c.fillText('Obtained exclusively by this newspaper',W/2,y+20);y+=60;
+    const cols=ev.length===1?1:2,pw=cols===1?760:440,ph2=pw*0.8,gapX=(W-cols*pw)/(cols+1);
+    for(let i=0;i<ev.length;i++){const e=ev[i],col=i%cols,row=Math.floor(i/cols),cx=gapX+col*(pw+gapX)+pw/2,cy=y+row*(ph2+210)+ (ph2+150)/2,rot=((i*37)%7-3)*Math.PI/180*1.4;
+      c.save();c.translate(cx,cy);c.rotate(rot);
+      c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=24;c.shadowOffsetY=10;c.fillStyle='#fff';c.fillRect(-pw/2-16,-(ph2+150)/2,pw+32,ph2+150);c.shadowColor='transparent';
+      c.save();c.beginPath();c.rect(-pw/2,-(ph2+150)/2+16,pw,ph2);c.clip();cover(c,e.im,-pw/2,-(ph2+150)/2+16,pw,ph2);c.restore();
+      c.fillStyle='#1a1a1a';c.font='italic 25px Georgia, serif';c.textAlign='left';wrapText(c,e.line,-pw/2,-(ph2+150)/2+ph2+56,pw,31);
+      // tape + stamp
+      c.fillStyle='rgba(255,236,170,.8)';c.save();c.translate(0,-(ph2+150)/2-6);c.rotate(-rot*1.5);c.fillRect(-60,-16,120,34);c.restore();
+      if(e.kind==='forfeit'||i===0){c.save();c.translate(pw/2-90,-(ph2+150)/2+90);c.rotate(-.22);c.strokeStyle='rgba(179,38,30,.9)';c.lineWidth=6;c.strokeRect(-92,-34,184,64);c.fillStyle='rgba(179,38,30,.9)';c.font='38px Anton';c.textAlign='center';c.fillText(e.kind==='forfeit'?'FORFEIT':'EXCLUSIVE',0,14);c.restore()}
+      c.restore()}
+    y+=Math.ceil(ev.length/cols)*(ph2+210)+20}
   c.fillStyle='#1a1a1a';c.fillRect(60,y,W-120,2);y+=50;c.textAlign='center';c.font='italic 600 28px Barlow';c.fillStyle='#555';c.fillText(`Filed by ${w.by}. This report has been approved by nobody.`,W/2,y);y+=50;
   const out=document.createElement('canvas');out.width=W;out.height=Math.max(1080,y);out.getContext('2d').drawImage(cv,0,0);
   if(y<1080){const o=out.getContext('2d');o.fillStyle='#f6f0e1';o.fillRect(0,y,W,1080-y)}
@@ -1494,7 +1545,7 @@ document.addEventListener('click',e=>{
   else if(a==='avatar')avatarSheet(p);
   else if(a==='pcard')playerCard(p);
   else if(a==='bar')barSpin();
-  else if(a==='recap')shareSheet('Results',async()=>[await recapCanvas()]);
+  else if(a==='recap')shareSheet('Results',async()=>[await recapCanvas(),await albumCanvas()].filter(Boolean));
   else if(a==='cards')shareSheet('Player cards',async()=>[await cardsCanvas()]);
   else if(a==='holes')shareSheet('Hole by hole',async()=>[await holesCanvas()]);
   else if(a==='wives')wivesShow();
