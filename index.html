@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261218122948">
+<meta name="build" content="20261218124100">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <script>(function(){var m;try{m=localStorage.getItem("pg-theme")}catch(e){}m=m||"auto";var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})()</script>
@@ -558,6 +558,11 @@ html[data-theme=dark] .switch input:checked+i{background:var(--fair)}
 .pola-tag{position:absolute;top:2px;right:-6px;background:#06150f;color:var(--amber);font:700 11px Barlow,sans-serif;padding:3px 7px;border-radius:6px;transform:rotate(6deg)}
 .pola.big{max-width:420px;margin:6px auto 0;cursor:default;transform:none;padding-bottom:12px}
 .gal-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:50px 20px;color:var(--mute);font-size:40px;text-align:center}.gal-empty b{font-size:20px;color:var(--ink)}.gal-empty span{font-size:15px}
+.route li.cur .btn.ghost{color:#1b1300;background:rgba(255,255,255,.25);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.3)}
+.rt-btns{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rate-list{display:grid;gap:6px;margin-top:10px}.rate-list .stars{padding:6px 0;border-top:1px solid var(--line)}.rate-list .st-l{color:var(--ink);font-size:16px}
+.tset{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 6px}.tset label{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mute);font-weight:600;font-size:13px}
+.tset .input{width:96px;text-align:center;font:400 40px Anton,sans-serif;min-height:70px}.tset b{font:400 40px Anton,sans-serif;margin-bottom:22px}
 .uberbtn{background:#000;color:#fff;box-shadow:inset 0 0 0 1.5px #333;white-space:normal;height:auto;padding-top:8px;padding-bottom:8px}.ubt{text-align:left;line-height:1.2}.ubt small{display:block;font-weight:500;opacity:.7;font-size:13px}
 .ubermark{background:#fff;color:#000;font:700 13px/1 system-ui,-apple-system,Helvetica,Arial,sans-serif;letter-spacing:-.02em;padding:5px 7px;border-radius:6px;flex:none}
 
@@ -792,7 +797,7 @@ const myRate=(p,h)=>{const x=RATE[p+'_'+PIDS[h]];return x&&+x.stars||0};
 const pubRate=h=>{const v=P.map(p=>myRate(p.id,h)).filter(Boolean);return v.length?{avg:v.reduce((a,b)=>a+b,0)/v.length,n:v.length}:null};
 const starTxt=a=>'★'.repeat(Math.round(a))+'☆'.repeat(5-Math.round(a));
 const rankedPubs=()=>PUBS.map((n,h)=>({h,name:n,r:pubRate(h)})).filter(x=>x.r).sort((a,b)=>b.r.avg-a.r.avg||b.r.n-a.r.n);
-const starsUI=(p,h)=>{const v=myRate(p,h);return `<div class="stars" role="group" aria-label="Rate ${esc(PUBS[h])} for ${esc(pl(p).n)}"><span class="st-l">Rate the pub</span>${[1,2,3,4,5].map(i=>`<button class="star ${i<=v?'on':''}" data-a="rate" data-p="${p}" data-n="${i}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${i<=v}">★</button>`).join('')}</div>`};
+const starsUI=(p,h,lbl)=>{const v=myRate(p,h);return `<div class="stars" role="group" aria-label="Rate ${esc(PUBS[h])} for ${esc(pl(p).n)}"><span class="st-l">${lbl||'Rate the pub'}</span>${[1,2,3,4,5].map(i=>`<button class="star ${i<=v?'on':''}" data-a="rate" data-p="${p}" data-h="${h}" data-n="${i}" aria-label="${i} star${i>1?'s':''}" aria-pressed="${i<=v}">★</button>`).join('')}</div>`};
 const dur=r=>!r||!r.finishedAt?null:r.startedAt?r.finishedAt-r.startedAt:r.limitAt?r.finishedAt-(r.limitAt-limitOf(Math.max(0,PIDS.indexOf(r.pub)))):null;
 const late=r=>!!(r&&r.finishedAt&&r.limitAt&&r.finishedAt>r.limitAt);
 const forfeitsAt=(p,h)=>Object.entries(F).filter(([,f])=>f.player===p&&f.pub===PIDS[h]);
@@ -815,7 +820,7 @@ function renderNow(){
     </div>
     <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="arc" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="t"><b id="clk">30:00</b><small id="clks"></small></div></div>
     <div class="actions">
-      ${run?`${S.pausedAt?`<button class="btn sm" data-a="resume">${IC.play} Resume</button>`:`<button class="btn ghost sm" data-a="pause">${IC.pause} Pause</button>`}<button class="btn ghost sm" data-a="reset">${IC.stop} Stop</button>`:`<button class="btn" data-a="start">${IC.play} Start the ${LIMIT/6e4} minutes</button>`}
+      ${run?`${S.pausedAt?`<button class="btn sm" data-a="resume">${IC.play} Resume</button>`:`<button class="btn ghost sm" data-a="pause">${IC.pause} Pause</button>`}<button class="btn ghost sm" data-a="reset">${IC.stop} Stop</button><button class="btn ghost sm" data-a="settime">⏱ Set time</button>`:`<button class="btn" data-a="start">${IC.play} Start the ${LIMIT/6e4} minutes</button><button class="btn ghost sm" data-a="settime">⏱ Set time</button>`}
       ${h<PUBS.length-1?`<button class="btn ${run?'':'ghost'}" data-a="next">Next pub ${IC.next}</button>`:(S.done?'':`<button class="btn" data-a="finish">${IC.flag} Finish the tour</button>`)}
       ${h>0?`<button class="btn ghost sm" data-a="prev" aria-label="Back a hole">${IC.back}</button>`:''}
       <button class="btn sm barbtn" data-a="bar">${IC.glass.replace('<svg','<svg width="18" height="18"')} Who's going to the bar?</button><button class="btn ghost sm wivesbtn" data-a="wives">📰 Wives Report</button>${me?`<button class="btn sm wivesbtn uberbtn" data-a="uber" aria-label="Open Uber to get home"><span class="ubermark">Uber</span> <span class="ubt">I'm drunk, help me get home!${PLR[me]&&PLR[me].home&&PLR[me].home.pc?'':'<small>Tap to add your postcode first</small>'}</span></button>`:''}
@@ -913,7 +918,7 @@ function renderRoute(){
     <div class="n">${i<S.pub&&!editing?IC.check.replace('<svg','<svg width="20" height="20"'):i+1}</div>
     ${editing?`<div class="rnw"><input class="input rn" data-i="${i}" value="${esc(n)}" aria-label="Pub ${i+1} name"><label class="wk-e">Time here <span class="selwrap sm"><select class="input pm" data-i="${i}" aria-label="Time at ${esc(n)}"><option value="">Default (${DEF_LIMIT/6e4} min)</option>${[10,15,20,25,30,35,40,45,50,60,75,90].map(m=>`<option value="${m}" ${pubMins(i)===m?'selected':''}>${m} min</option>`).join('')}${pubMins(i)&&![10,15,20,25,30,35,40,45,50,60,75,90].includes(pubMins(i))?`<option value="${pubMins(i)}" selected>${pubMins(i)} min</option>`:''}</select></span></label>${i<PUBS.length-1?`<label class="wk-e">Walk to next pub <input class="input wk" type="number" inputmode="numeric" min="0" max="120" data-i="${i}" value="${esc(ROUTE&&ROUTE.walks&&ROUTE.walks[legKey(i)]!=null?ROUTE.walks[legKey(i)]:'')}" placeholder="${walkEst(i)??'?'}"> min</label>`:''}</div>`:`<div><div class="pn">${esc(n)}</div><div class="dl">${dirs(n)}</div>${pubRate(i)?`<div class="rate-l">${starTxt(pubRate(i).avg)}<small>${pubRate(i).avg.toFixed(1)} from ${pubRate(i).n}</small></div>`:''}${pubMins(i)&&limitOf(i)!==DEF_LIMIT?`<div class="wk-l pm-l">${limitOf(i)/6e4} minutes at this pub</div>`:''}${walkMins(i)!=null?`<div class="wk-l">${walkTxt(i)} to ${esc(PUBS[i+1])}</div>`:i<PUBS.length-1?`<div class="wk-l">Walk to ${esc(PUBS[i+1])}: not found on the map yet. Add it in Edit route.</div>`:''}</div>`}
     ${editing?`<div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn ghost sm ic" data-a="up" data-i="${i}" ${i===0?'disabled':''} aria-label="Move up">↑</button><button class="btn ghost sm ic" data-a="down" data-i="${i}" ${i===PUBS.length-1?'disabled':''} aria-label="Move down">↓</button><button class="btn ghost sm ic" data-a="rm" data-i="${i}" ${PUBS.length<2?'disabled':''} aria-label="Remove">✕</button></div>`
-      :i===S.pub?'<span class="here">We\'re here</span>':`<button class="btn ghost sm" data-a="goto" data-h="${i}">Go here</button>`}
+      :`<div class="rt-btns">${i===S.pub?'<span class="here">We\'re here</span>':`<button class="btn ghost sm" data-a="goto" data-h="${i}">Go here</button>`}<button class="btn ghost sm" data-a="ratepub" data-h="${i}">★ Rate</button></div>`}
   </li>`).join('')}</ol>
   ${editing?`<form class="card" id="addpub" style="margin-top:12px"><div class="field" style="margin-top:0"><label for="np">Add a pub</label><input class="input" id="np" placeholder="Pub name" required></div>
     <div class="field"><label for="npos">Where?</label><div class="selwrap"><select class="input" id="npos">${PUBS.map((n,i)=>`<option value="${i+1}">After ${i+1}. ${esc(n)}</option>`).join('')}<option value="0">At the start</option></select></div></div>
@@ -1667,7 +1672,22 @@ function nextSheet(to,label){
   sheet.querySelector('[data-x=go]').onclick=()=>{close();go(to)};
   sheet.querySelector('[data-x=close]').onclick=close;
 }
-function go(to){if(!guard())return;if(to==='done'){setState({done:true});setTimeout(()=>burst($('.hole')),100);show('scores')}else setState({pub:to,startedAt:null,pausedAt:null,done:false})}
+function rateSheet(h){
+  open(`<h3>Rate ${esc(PUBS[h])}</h3><p class="sub">Hole ${h+1}. Rate it from here, the clock carries on.</p><div class="rate-list">${P.map(p=>starsUI(p.id,h,esc(p.n))).join('')}</div><div class="foot"><button class="btn" data-x="close">Done</button></div>`);
+  sheet.querySelector('[data-x=close]').onclick=close}
+function setTimeSheet(){
+  const left=Math.max(0,S.startedAt?curStart()+LIMIT-Date.now():LIMIT),m=Math.floor(left/6e4),sec=Math.floor(left%6e4/1e3);
+  open(`<h3>Set the clock</h3><p class="sub">${esc(PUBS[S.pub])}. Type the time that should be left. The clock is paused at that time, so tap Resume when you're ready.</p>
+  <div class="tset"><label><input class="input" id="ts-m" type="number" inputmode="numeric" min="0" max="${LIMIT/6e4}" value="${m}"><span>min</span></label><b>:</b><label><input class="input" id="ts-s" type="number" inputmode="numeric" min="0" max="59" value="${String(sec).padStart(2,'0')}"><span>sec</span></label></div>
+  <div class="foot"><button class="btn" id="ts-go">Set clock</button><button class="btn ghost" data-x="close">Cancel</button></div>`);
+  sheet.querySelector('[data-x=close]').onclick=close;
+  $('#ts-go').onclick=()=>{if(!guard())return;const mm_=Math.max(0,Math.min(LIMIT/6e4,+$('#ts-m').value||0)),ss=Math.max(0,Math.min(59,+$('#ts-s').value||0));
+    const l=Math.min(LIMIT,(mm_*60+ss)*1e3),now=Date.now();close();setState({startedAt:now-(LIMIT-l),pausedAt:now});toast('Clock set to '+mm(l)+'. Tap Resume to carry on.')}}
+function hop(to,extra){const T=Object.assign({},S.timers||{}),from=PIDS[S.pub],dest=PIDS[to];
+  if(from){if(S.startedAt)T[from]={startedAt:S.startedAt,pausedAt:S.pausedAt||null};else delete T[from]}
+  const k=T[dest]||{};delete T[dest];
+  return setState(Object.assign({pub:to,startedAt:k.startedAt||null,pausedAt:k.pausedAt||null,done:false,timers:T},extra||{}))}
+function go(to){if(!guard())return;if(to==='done'){setState({done:true});setTimeout(()=>burst($('.hole')),100);show('scores')}else hop(to)}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -1682,16 +1702,19 @@ document.addEventListener('click',e=>{
     sheet.querySelector('[data-x=y]').onclick=()=>{close();if(guard())setState({startedAt:null,pausedAt:null})};sheet.querySelector('[data-x=n]').onclick=close}
   else if(a==='next')nextSheet(h+1,'Move to '+PUBS[h+1]);
   else if(a==='finish')nextSheet('done','Finish the tour');
-  else if(a==='prev'){if(guard())setState({pub:h-1,startedAt:null,done:false})}
-  else if(a==='goto'){if(guard()){setState({pub:+t.dataset.h,startedAt:null,done:false});show('now')}}
+  else if(a==='prev'){if(guard())hop(h-1)}
+  else if(a==='goto'){if(guard()){hop(+t.dataset.h);show('now')}}
+  else if(a==='ratepub')rateSheet(+t.dataset.h);
+  else if(a==='settime')setTimeSheet();
   else if(a==='edit'){editing=!editing;renderRoute()}
   else if(a==='up')renderRoute.move(+t.dataset.i,-1);
   else if(a==='down')renderRoute.move(+t.dataset.i,1);
   else if(a==='rm'){if(guard())renderRoute.rm(+t.dataset.i)}
   else if(a==='avatar')avatarSheet(p);
   else if(a==='uber')uberHome(me);
-  else if(a==='rate'){if(!guard())return;const n=+t.dataset.n,k='rate/'+p+'_'+PIDS[h],cur=myRate(p,h);buzz(1);
-    if(n===cur)w(()=>del(k));else w(()=>put(k,{player:p,pub:PIDS[h],pubName:PUBS[h],stars:n,at:Date.now()}))}
+  else if(a==='rate'){if(!guard())return;const hh=t.dataset.h!=null?+t.dataset.h:h,n=+t.dataset.n,k='rate/'+p+'_'+PIDS[hh],cur=myRate(p,hh);buzz(1);
+    const nv=n===cur?0:n;const grp=t.closest('.stars');if(grp)grp.querySelectorAll('.star').forEach(b=>{const on=+b.dataset.n<=nv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    if(!nv)w(()=>del(k));else w(()=>put(k,{player:p,pub:PIDS[hh],pubName:PUBS[hh],stars:n,at:Date.now()}))}
   else if(a==='pcard')playerCard(p);
   else if(a==='bar')barSpin();
   else if(a==='recap')shareSheet('Results',async()=>[await recapCanvas(),await albumCanvas()].filter(Boolean));
