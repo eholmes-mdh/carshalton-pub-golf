@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261218125615">
+<meta name="build" content="20261218134759">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <script>(function(){var m;try{m=localStorage.getItem("pg-theme")}catch(e){}m=m||"auto";var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})()</script>
@@ -1539,9 +1539,10 @@ function wivesReport(){condUsed=new Set();
   if(timed)items.push(['Fastest pint',`${nk(timed.r.player)} in ${mm(timed.d)}. Nobody is proud of this.`]);
   if(!done)items.push(['Estimated arrival home',`${hm(eta)}. Add 45 minutes for the kebab shop.`]);
   items.push(['Advice to readers',pick(['Leave the porch light on.','Paracetamol and a pint of water by the bed are recommended.','Do not ask them about their putting.','Hide the good towels.','Expect to hear about the "incredible putt" for some time.'])]);
-  const ph=dayPhotos(),fx=ph.filter(x=>x.kind==='forfeit'),dr=ph.filter(x=>x.kind!=='forfeit');
-  const ev=[...spread(fx,2),...spread(dr,4)].slice(0,4).sort((a,b)=>a.h-b.h);const used=new Set();
-  const evidence=ev.map(x=>{let t;do{t=pick(EVID)}while(used.has(t)&&used.size<EVID.length);used.add(t);return{...x,line:t.replace(/{n}/g,nk(x.player)).replace(/{p}/g,x.pub).replace(/{h}/g,x.h+1).replace(/{d}/g,x.cap||'a drink')}});
+  const ph=dayPhotos(),shuf=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+  const gal=shuf(ph.filter(x=>x.kind==='gallery')),rest=shuf(ph.filter(x=>x.kind!=='gallery'));
+  const ev=[...gal,...rest].slice(0,4).sort((a,b)=>(a.h-b.h)||((a.at||0)-(b.at||0)));const used=new Set();
+  const evidence=ev.map(x=>{const pool=x.kind==='gallery'&&x.cap?['"'+x.cap+'". '+'{n}, hole {h}.',...EVID]:EVID;let t;do{t=pick(pool)}while(used.has(t)&&used.size<pool.length);used.add(t);return{...x,line:t.replace(/{n}/g,nk(x.player)).replace(/{p}/g,x.pub).replace(/{h}/g,x.h+1).replace(/{d}/g,x.cap||(x.kind==='gallery'?'something nobody can explain':'a drink'))}});
   return{head,items,evidence,stamp:hm(now),by:me?nk(me):'the course reporter'};
 }
 function wivesText(w){return `📰 *THE WIVES REPORT*\n_Carshalton Pub Golf · ${w.stamp}_\n\n*${w.head}*\n\n`+w.items.map(([t,v])=>`*${t}:* ${v.includes('\n')?'\n'+v.split('\n').map(l=>'• '+l).join('\n'):v}`).join('\n\n')+`\n\n_Filed by ${w.by}. This report has been approved by nobody._`}
