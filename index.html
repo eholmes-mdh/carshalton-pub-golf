@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261217164826">
+<meta name="build" content="20261218122948">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a3324">
 <script>(function(){var m;try{m=localStorage.getItem("pg-theme")}catch(e){}m=m||"auto";var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})()</script>
@@ -28,7 +28,7 @@
 <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-750x1334.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0a3324;--bg2:#082a1d;--card:#114a35;--card2:#0d3f2c;--line:#1d634a;--ink:#f4f7f2;--mute:#9fc2b1;--amber:#ffb81c;--amber2:#ffd166;--red:#ff5a3c;--ok:#6ee7a0;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--sh:0 10px 30px -12px rgba(0,0,0,.55)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -544,6 +544,20 @@ html[data-theme=dark] .switch input:checked+i{background:var(--fair)}
 .star.on{color:var(--amber)}.star:active{transform:scale(1.3)}
 .rate-l{color:var(--amber);font-size:14px;letter-spacing:1px;margin-top:2px}.rate-l small{color:var(--mute);letter-spacing:0;margin-left:6px}
 .route li.cur .rate-l,.route li.cur .rate-l small{color:#1b1300}
+.gal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.gal-head .btn{flex:none}
+.gal-sub{color:var(--mute);margin:4px 0 12px}
+.gal-tabs{display:inline-flex;gap:6px;background:var(--bg2);padding:4px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line);margin-bottom:18px}
+.gal-tabs button{border:0;background:none;color:var(--mute);font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer}
+.gal-tabs button[aria-pressed=true]{background:var(--amber);color:#1b1300}.gal-tabs small{opacity:.7;margin-left:4px}
+.pola-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px;padding:4px 4px 20px}
+.pola{margin:0;background:#fbfaf5;padding:9px 9px 0;border-radius:3px;box-shadow:0 10px 24px -8px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.25);transform:rotate(var(--t));transition:transform .25s var(--spring);cursor:pointer;position:relative;color:#222}
+.pola:active{transform:rotate(0) scale(1.03)}
+.pola-img{aspect-ratio:1;overflow:hidden;background:#ddd}.pola-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pola figcaption{font:600 21px/1.1 Caveat,'Bradley Hand','Segoe Print',cursive;padding:8px 2px 10px;min-height:52px;text-align:center;word-break:break-word}
+.pola figcaption small{display:block;font:600 11px Barlow,sans-serif;color:#777;margin-top:3px;letter-spacing:.02em}
+.pola-tag{position:absolute;top:2px;right:-6px;background:#06150f;color:var(--amber);font:700 11px Barlow,sans-serif;padding:3px 7px;border-radius:6px;transform:rotate(6deg)}
+.pola.big{max-width:420px;margin:6px auto 0;cursor:default;transform:none;padding-bottom:12px}
+.gal-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:50px 20px;color:var(--mute);font-size:40px;text-align:center}.gal-empty b{font-size:20px;color:var(--ink)}.gal-empty span{font-size:15px}
 .uberbtn{background:#000;color:#fff;box-shadow:inset 0 0 0 1.5px #333;white-space:normal;height:auto;padding-top:8px;padding-bottom:8px}.ubt{text-align:left;line-height:1.2}.ubt small{display:block;font-weight:500;opacity:.7;font-size:13px}
 .ubermark{background:#fff;color:#000;font:700 13px/1 system-ui,-apple-system,Helvetica,Arial,sans-serif;letter-spacing:-.02em;padding:5px 7px;border-radius:6px;flex:none}
 
@@ -583,6 +597,7 @@ html[data-theme=dark] .lim{border-top:2px dashed rgba(63,174,104,.7)}
   <button role="tab" data-v="stats" aria-selected="false">Stats</button>
   <button role="tab" data-v="route" aria-selected="false">Route</button>
   <button role="tab" data-v="book" aria-selected="false">Drinks book</button>
+  <button role="tab" data-v="gallery" aria-selected="false">Gallery</button>
   <button role="tab" data-v="rules" aria-selected="false">Club Rules</button>
   <button role="tab" data-v="settings" aria-selected="false">Settings</button>
   <span class="ind" id="ind"></span>
@@ -596,6 +611,7 @@ html[data-theme=dark] .lim{border-top:2px dashed rgba(63,174,104,.7)}
   <div id="v-book" class="hide"></div>
   <div id="v-rules" class="hide"></div>
   <div id="v-settings" class="hide"></div>
+  <div id="v-gallery" class="hide"></div>
 </main>
 <div class="land off" id="land">
   <div class="sky"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -720,7 +736,7 @@ let sb=null,me=null,S={pub:0,cur:null,startedAt:null,done:false},R={},F={},view=
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pl=id=>P.find(p=>p.id===id)||{n:id,c:'#ccc'};
-let PLR={},BAR={},GEO={},RATE={};
+let PLR={},BAR={},GEO={},RATE={},GAL={},galMode='all';
 const rounds=pid=>Object.values(BAR).filter(b=>b.player===pid).length;
 const AVS=window.AVATARS||[];
 function avInner(id){const d=PLR[id]||{};if(d.photo)return `<img src="${esc(img(d.photo))}" alt="">`;const a=d.avatar&&AVS.find(x=>x.id===d.avatar);return a?a.svg:esc(pl(id).n[0])}
@@ -970,7 +986,7 @@ function render(){
   const key=view+':'+S.pub,el=$('#v-'+view);
   const anim=key!==lastKey;lastKey=key;
   el.classList.toggle('anim',anim);
-  if(view==='now')renderNow();else if(view==='scores')renderScores();else if(view==='route')renderRoute();else if(view==='stats')renderStats();else if(view==='settings')renderSettings();else if(view==='rules')renderRules();else renderBook();
+  if(view==='now')renderNow();else if(view==='scores')renderScores();else if(view==='route')renderRoute();else if(view==='stats')renderStats();else if(view==='settings')renderSettings();else if(view==='rules')renderRules();else if(view==='gallery')renderGallery();else renderBook();
   if(anim)setTimeout(()=>el.classList.remove('anim'),900);
 }
 
@@ -984,6 +1000,7 @@ function apply(id,data){
   else if(id==='game/route'){ROUTE=data||DEFAULT_ROUTE;syncRoute()}
   else if(id.startsWith('rounds/')){const k=id.slice(7);if(data)R[k]=data;else delete R[k]}
   else if(id.startsWith('bar/')){const k=id.slice(4);if(data)BAR[k]=data;else delete BAR[k]}
+  else if(id.startsWith('gal/')){const k=id.slice(4);if(data)GAL[k]=data;else delete GAL[k]}
   else if(id.startsWith('rate/')){const k=id.slice(5);if(data)RATE[k]=data;else delete RATE[k]}
   else if(id.startsWith('players/')){const k=id.slice(8);if(data)PLR[k]=data;else delete PLR[k];const b=document.getElementById('me');if(b&&me&&k===me)b.innerHTML=av(me)+'<span>'+esc(pl(me).n)+'</span>'}
   else if(id.startsWith('geo/')){const k=id.slice(4);if(data)GEO[k]=data;else delete GEO[k]}
@@ -1024,7 +1041,7 @@ function idb(op,k,v){return new Promise(res=>{try{const rq=indexedDB.open('pubgo
 let undoGroup=null,undoT=0,undoNo=false;
 function remember(id,next){if(undoNo)return;if(!undoGroup){undoGroup={ops:[],id:newId()};setTimeout(showUndo,60)}
   if(!undoGroup.ops.some(o=>o.id===id))undoGroup.ops.push({id,next:next==null?null:1,prev:RAW[id]===undefined?null:JSON.parse(JSON.stringify(RAW[id]))})}
-const undoLabel=o=>{const id=o.id,v=o.prev==null?'added':o.next==null?'removed':'updated';return id==='game/state'?'Clock or hole changed':id==='game/route'?'Route changed':id.startsWith('rounds/')?'Drink '+(v==='added'?'saved':v):id.startsWith('forfeits/')?'Forfeit '+(v==='added'?'logged':v):id.startsWith('players/')?'Player card updated':id.startsWith('bar/')?'Bar pick '+(v==='removed'?'removed':'saved'):id.startsWith('rate/')?'Pub rating '+(v==='removed'?'cleared':'saved'):'Saved'};
+const undoLabel=o=>{const id=o.id,v=o.prev==null?'added':o.next==null?'removed':'updated';return id==='game/state'?'Clock or hole changed':id==='game/route'?'Route changed':id.startsWith('rounds/')?'Drink '+(v==='added'?'saved':v):id.startsWith('forfeits/')?'Forfeit '+(v==='added'?'logged':v):id.startsWith('players/')?'Player card updated':id.startsWith('bar/')?'Bar pick '+(v==='removed'?'removed':'saved'):id.startsWith('gal/')?'Gallery photo '+(v==='added'?'added':v):id.startsWith('rate/')?'Pub rating '+(v==='removed'?'cleared':'saved'):'Saved'};
 let lastUndo=null;
 function showUndo(){const g=undoGroup;undoGroup=null;if(!g||!g.ops.length)return;lastUndo=g;
   let e=document.getElementById('undo');if(!e){e=document.createElement('div');e.id='undo';e.className='undo';e.setAttribute('role','status');document.body.appendChild(e)}
@@ -1207,9 +1224,10 @@ const RESETS=[
   {k:'forfeits',pre:'forfeits/',t:'Forfeits',d:'All forfeit shots'},
   {k:'bar',pre:'bar/',t:'Bar rounds',d:'The “Who’s going to the bar” tally'},
   {k:'rate',pre:'rate/',t:'Pub ratings',d:'Everyone’s star ratings'},
+  {k:'gal',pre:'gal/',t:'Gallery photos',d:'General photos in the Gallery'},
   {k:'game',pre:'game/state',t:'Clock and current hole',d:'Back to hole 1, clock stopped, tour not finished'}];
-const RSEL={rounds:true,forfeits:true,bar:true,rate:true,game:true};
-function resetCounts(){const c={rounds:Object.keys(R).length,forfeits:Object.keys(F).length,bar:Object.keys(BAR).length,rate:Object.keys(RATE).length,game:S.startedAt||S.done||(S.cur&&S.cur!==PIDS[0])?1:0};return c}
+const RSEL={rounds:true,forfeits:true,bar:true,rate:true,gal:false,game:true};
+function resetCounts(){const c={rounds:Object.keys(R).length,forfeits:Object.keys(F).length,bar:Object.keys(BAR).length,rate:Object.keys(RATE).length,gal:Object.keys(GAL).length,game:S.startedAt||S.done||(S.cur&&S.cur!==PIDS[0])?1:0};return c}
 /* ---------- walking time between pubs ---------- */
 const legKey=h=>PIDS[h]+'>'+PIDS[h+1];
 function walkEst(h){const a=GEO[PIDS[h]],b=GEO[PIDS[h+1]];if(!a||!b||a.q!==PUBS[h]||b.q!==PUBS[h+1]||a.lat==null||b.lat==null)return null;
@@ -1418,9 +1436,37 @@ async function shareSheet(title,canvases,text){
   bb.querySelector('[data-x=cl]').onclick=bye;
 }
 /* ---------- photos of the day ---------- */
+function galKey(x){return x.kind==='gallery'?'g:'+x.id:x.path}
+function tilt(str){let h=0;for(const ch of String(str))h=(h*31+ch.charCodeAt(0))|0;return ((Math.abs(h)%7)-3)*0.8}
+function renderGallery(){
+  const all=dayPhotos().slice().sort((a,b)=>(b.at||0)-(a.at||0)),list=galMode==='gal'?all.filter(x=>x.kind==='gallery'):all;
+  const nGal=all.filter(x=>x.kind==='gallery').length;
+  $('#v-gallery').innerHTML=`<div class="gal-head"><h2 class="title">Gallery</h2><label class="btn" for="gal-in">${IC.cam} Add photos</label></div>
+  <input id="gal-in" type="file" accept="image/*" multiple hidden>
+  <p class="gal-sub">Snap anything from the day. Tap a photo to add a caption.</p>
+  <div class="gal-tabs" role="group" aria-label="Which photos"><button data-g="all" aria-pressed="${galMode==='all'}">Everything <small>${all.length}</small></button><button data-g="gal" aria-pressed="${galMode==='gal'}">Gallery only <small>${nGal}</small></button></div>
+  ${list.length?`<div class="pola-grid">${list.map(x=>`<figure class="pola" style="--t:${tilt(galKey(x))}deg" data-gk="${esc(galKey(x))}" role="button" tabindex="0"><div class="pola-img"><img src="${esc(img(x.path))}" alt="${esc(x.cap||'Photo')}" loading="lazy"></div><figcaption>${esc(x.cap||(x.kind==='gallery'?'':x.kind==='forfeit'?'Forfeit shot':'Drink'))}<small>${esc(pl(x.player).n)}${x.pub?' · '+esc(x.pub):''}</small></figcaption>${x.kind!=='gallery'?`<span class="pola-tag">${x.kind==='forfeit'?'Forfeit':'Drink'}</span>`:''}</figure>`).join('')}</div>`
+  :`<div class="gal-empty">📸<b>No photos yet</b><span>Tap Add photos to start the album.</span></div>`}`;
+  const inp=$('#gal-in');inp.onchange=async()=>{if(!guard()){inp.value='';return}const files=[...inp.files];inp.value='';if(!files.length)return;
+    toast(files.length>1?`Adding ${files.length} photos…`:'Adding photo…');
+    for(const f of files){try{const path=await upload(f),h=S.pub;await w(()=>put('gal/'+newId(),{player:me,photo:path,pub:PIDS[h],pubName:PUBS[h],caption:'',at:Date.now()}))}catch(e){toast((e&&e.message)||String(e))}}};
+  $('#v-gallery').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{galMode=b.dataset.g;renderGallery()});
+}
+function galSheet(gk){const x=dayPhotos().find(y=>galKey(y)===gk);if(!x)return;
+  const isG=x.kind==='gallery',g=isG?GAL[x.id]:null;
+  open(`<div class="pola big" style="--t:0deg"><div class="pola-img"><img src="${esc(img(x.path))}" alt="" data-full></div></div>
+  <p class="sub" style="margin:10px 0 0">${esc(pl(x.player).n)}${x.pub?' · '+esc(x.pub):''} · ${x.at?new Date(x.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</p>
+  ${isG?`<div class="field"><label for="g-cap">Caption</label><input class="input" id="g-cap" maxlength="60" autocomplete="off" placeholder="e.g. Steve's 'quick half'" value="${esc(g.caption||'')}"></div>`:`<p class="sub">This is a ${x.kind==='forfeit'?'forfeit':'drink'} photo. Change it from the ${x.kind==='forfeit'?'forfeit':'drink'} on This hole or the Drinks book.</p>`}
+  <div class="foot">${isG?'<button class="btn" id="g-save">Save</button>':''}<button class="btn ghost" data-x="full">Full screen</button>${isG?'<button class="btn ghost" data-x="del" style="color:#ff8a7a">Delete</button>':''}<button class="btn ghost" data-x="close">Close</button></div>`);
+  sheet.querySelector('[data-x=close]').onclick=close;
+  sheet.querySelector('[data-x=full]').onclick=()=>{const src=sheet.querySelector('[data-full]').src;close();light.querySelector('img').src=src;light.classList.add('on')};
+  if(isG){$('#g-save').onclick=async()=>{if(!guard())return;close();await w(()=>put('gal/'+x.id,Object.assign({},g,{caption:$('#g-cap').value.trim().slice(0,60)})))};
+    sheet.querySelector('[data-x=del]').onclick=async()=>{if(!guard())return;close();await w(()=>del('gal/'+x.id))}}
+}
 function dayPhotos(){const out=[];
   for(const r of Object.values(R))if(r.photo){const h=holeOf(r.pub);out.push({path:r.photo,player:r.player,h,pub:h>=0?PUBS[h]:(r.pubName||''),cap:r.drink||'',kind:'drink',at:r.at||0})}
   for(const f of Object.values(F))if(f.photo){const h=holeOf(f.pub);out.push({path:f.photo,player:f.player,h,pub:h>=0?PUBS[h]:(f.pubName||''),cap:f.shot||'Forfeit shot',kind:'forfeit',at:f.at||0})}
+  for(const[id,g]of Object.entries(GAL))if(g.photo){const h=holeOf(g.pub);out.push({id,path:g.photo,player:g.player,h,pub:h>=0?PUBS[h]:(g.pubName||''),cap:g.caption||'',kind:'gallery',at:g.at||0})}
   return out.sort((a,b)=>(a.h-b.h)||(a.at-b.at))}
 function spread(list,n){if(list.length<=n)return list.slice();const out=[],step=list.length/n;for(let i=0;i<n;i++)out.push(list[Math.floor(i*step+step/2)]);return out}
 async function loadPhotos(list){const ims=await Promise.all(list.map(x=>photoImg(x.path)));return list.map((x,i)=>({...x,im:ims[i]})).filter(x=>x.im)}
@@ -1625,6 +1671,7 @@ function go(to){if(!guard())return;if(to==='done'){setState({done:true});setTime
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
+  const pg=e.target.closest('.pola[data-gk]');if(pg){galSheet(pg.dataset.gk);return}
   const im=e.target.closest('.shot,.book li img');if(im){light.querySelector('img').src=im.src;light.classList.add('on');return}
   const t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT')return;
   const a=t.dataset.a,p=t.dataset.p,h=S.pub;
@@ -1663,7 +1710,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.a==='putt'){if(guard()){const sw=t.closest('.switch');setTimeout(()=>setRound(t.dataset.p,S.pub,{putted:t.checked}),280)}else t.checked=!t.checked}});
 function moveInd(){const b=document.querySelector('nav button[aria-selected=true]'),ind=$('#ind');if(b){ind.style.left=b.offsetLeft+'px';ind.style.width=b.offsetWidth+'px'}}
 function show(v){view=v;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
-  for(const x of['now','scores','stats','route','book','rules','settings'])$('#v-'+x).classList.toggle('hide',x!==v);moveInd();render();scrollTo({top:0,behavior:'smooth'})}
+  for(const x of['now','scores','stats','route','book','gallery','rules','settings'])$('#v-'+x).classList.toggle('hide',x!==v);moveInd();render();scrollTo({top:0,behavior:'smooth'})}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>show(b.dataset.v);
 addEventListener('resize',moveInd);document.fonts&&document.fonts.ready.then(moveInd);moveInd();
 
@@ -1698,7 +1745,7 @@ async function pull(){
 }
 let cacheLoaded=false;
 function loadRows(data){
-  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};PLR={};BAR={};GEO={};RATE={};for(const k in RAW)delete RAW[k];
+  S={pub:0,cur:null,startedAt:null,done:false};ROUTE=DEFAULT_ROUTE;R={};F={};PLR={};BAR={};GEO={};RATE={};GAL={};for(const k in RAW)delete RAW[k];
   for(const r of data)apply(r.id,r.data);
   for(const o of Q)if(o.id)apply(o.id,o.t==='put'?o.data:null);
   syncRoute();
